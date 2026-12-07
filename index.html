@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TEKLA AI · база</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0d0a18;--bg2:#151026;--card:#1a1430;--line:#2e2550;--text:#ece8f7;--muted:#a39cbf;--violet:#a26bff;--violet2:#c9a7ff;--gold:#f2b36b;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:400 16px/1.55 Manrope,system-ui,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+[hidden]{display:none!important}
+.app{max-width:560px;margin:0 auto;padding:0 18px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0 14px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:700 17px Unbounded,Manrope,sans-serif}
+.logo b{color:var(--violet)}
+.logo canvas{width:28px;height:28px;image-rendering:pixelated}
+.ava{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:1.5px solid var(--line)}
+
+/* shared blocks */
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--violet2);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+.eyebrow:before{content:"";width:22px;height:2px;background:var(--violet)}
+.sec{margin-top:34px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.sec-h h2{font-size:22px}
+.sec-h h2 em{font-style:normal;color:var(--gold)}
+.sec-h button{font-size:13px;color:var(--violet2);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 22px;border-radius:99px;background:var(--violet);color:#fff;font-weight:700;font-size:15px;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;border:1.5px solid var(--violet2);color:var(--text)}
+.btn.wide{width:100%}
+.muted{color:var(--muted)}
+.note{margin-top:18px;padding:14px 16px;border-left:3px solid var(--gold);background:rgba(242,179,107,.07);border-radius:0 12px 12px 0;font-size:15px;color:#e7dcc8}
+
+/* home */
+.me{text-align:center;padding:30px 0 6px}
+.me img{width:124px;height:124px;border-radius:50%;object-fit:cover;object-position:50% 22%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--violet),0 18px 50px rgba(162,107,255,.25)}
+.me h1{font-size:23px;margin:16px 0 4px}
+.me .role{color:var(--muted);font-size:14px}
+.me p{margin-top:14px;font-size:16px}
+.me p b{color:var(--violet2)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.facts div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left}
+.facts b{display:block;font:700 19px Unbounded,Manrope,sans-serif;color:var(--gold)}
+.facts span{font-size:12.5px;color:var(--muted)}
+.free{margin-top:22px;text-align:center;background:linear-gradient(160deg,#211840,#160f2c);border:1px solid var(--line);border-radius:var(--r);padding:22px 18px}
+.free p{margin-bottom:16px}
+.free small{display:block;margin-top:12px;color:var(--muted);font-size:12.5px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{text-align:left;background:#120d22;border:1px solid var(--line);border-radius:var(--r);padding:16px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between}
+.tile i{font-style:normal;font-size:22px;color:var(--gold)}
+.tile b{font-size:15px;display:block}
+.tile span{font-size:12.5px;color:var(--muted)}
+.next{margin-top:34px;border-radius:var(--r);padding:24px 20px;background:radial-gradient(120% 90% at 100% 0%,rgba(162,107,255,.35),transparent 60%),var(--card);border:1px solid var(--line)}
+.next h2{font-size:20px;margin-bottom:6px}
+.next h2 em{font-style:normal;color:var(--gold)}
+.next p{color:var(--muted);font-size:15px;margin-bottom:18px}
+
+/* list of materials */
+.list{display:flex;flex-direction:column}
+.item{display:flex;gap:14px;align-items:flex-start;padding:15px 0;border-bottom:1px solid var(--line);text-align:left;width:100%}
+.item .n{font:700 13px Unbounded,Manrope,sans-serif;color:var(--gold);min-width:24px;padding-top:3px}
+.item .ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#1f1838;font-size:17px}
+.item .tx{flex:1;min-width:0}
+.item b{display:block;font-size:16px;line-height:1.3}
+.item p{font-size:13.5px;color:var(--muted);margin-top:3px}
+.item small{display:block;margin-top:5px;font-size:12px;color:#7d7699}
+.item small em{font-style:normal;color:var(--gold)}
+.item.read b{color:#cfc8e6}
+.item.read small:after{content:" · прочитано";color:#7fe0a8}
+.mark{flex:none;padding:4px;color:#5c5480;font-size:18px;line-height:1}
+.mark.on{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.chips button{padding:9px 15px;border-radius:99px;background:#120d22;border:1px solid var(--line);font-size:13.5px;font-weight:600}
+.chips button.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.count{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);padding-bottom:4px;border-bottom:1px solid var(--line)}
+.big{padding:26px 0 6px}
+.big h1{font-size:30px}
+.big h1 em{display:block;font-style:normal;color:var(--gold)}
+.big p{color:var(--muted);margin-top:8px}
+
+/* article */
+.art{padding:22px 0 10px}
+.art h1{font-size:24px;margin-bottom:8px}
+.art .meta{font-size:13px;color:var(--muted);margin-bottom:20px}
+.art .body p{margin-bottom:12px}
+.art .body h3{font-size:16px;margin:22px 0 8px;color:var(--violet2)}
+.art .body ul{list-style:none;margin:6px 0 12px}
+.art .body li{position:relative;padding-left:20px;margin-bottom:9px}
+.art .body li:before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;background:var(--gold);transform:rotate(45deg)}
+.art .body b{color:#fff}
+.art pre{white-space:pre-wrap;font:13.5px/1.6 ui-monospace,Consolas,monospace;background:#0a0814;border:1px solid var(--line);border-radius:14px;padding:16px;color:#d8d0f0}
+.copy{margin-top:10px}
+.art-end{margin-top:30px;display:flex;flex-direction:column;gap:12px}
+.art-end .item{border:1px solid var(--line);border-radius:14px;padding:14px}
+
+/* course */
+.path{margin-top:6px}
+.path div{display:flex;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.path b{font:700 13px Unbounded,Manrope,sans-serif;color:var(--gold);min-width:74px;padding-top:2px}
+.path span{font-size:15px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.cards div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+.cards b{display:block;font-size:15.5px;margin-bottom:3px}
+.cards span{font-size:14px;color:var(--muted)}
+.cards i{font-style:normal;color:var(--gold);font:700 12px Unbounded,Manrope,sans-serif;margin-right:6px}
+.demo{background:#120d22;border:1px solid var(--line);border-radius:var(--r);padding:18px 14px}
+.bots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.bots div{opacity:.45;transition:.35s}
+.bots div.on{opacity:1;transform:translateY(-4px)}
+.bots canvas{width:44px;height:56px;image-rendering:pixelated;display:block;margin:0 auto 6px}
+.bots span{font-size:11px;font-weight:700;color:var(--c)}
+.demo p{margin-top:14px;text-align:center;font-size:13.5px;color:var(--muted);min-height:2.6em}
+.checks{list-style:none;display:flex;flex-direction:column;gap:12px}
+.checks li{padding-left:28px;position:relative}
+.checks li:before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+.checks b{display:block}
+.checks span{font-size:14px;color:var(--muted)}
+.dark{margin-top:30px;text-align:center;background:#07050d;border:1px solid var(--line);border-radius:var(--r);padding:26px 20px}
+.dark h2{font-size:21px}
+.dark h2 em{display:block;font-style:normal;color:var(--gold);font-size:24px}
+.dark p{color:var(--muted);font-size:14.5px;margin:12px 0 18px}
+.dark .btn{margin-top:10px}
+
+/* profile */
+.prog{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.prog .bar{height:8px;border-radius:8px;background:#0a0814;overflow:hidden;margin:12px 0 6px}
+.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--gold));border-radius:8px;transition:width .5s}
+
+/* bottom nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(13,10,24,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{padding:10px 0 9px;font-size:11.5px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--gold)}
+.view{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="logo"><canvas id="logoBot" width="7" height="9"></canvas>TEKLA<b>AI</b></div>
+    <img class="ava" src="me.jpg" alt="Батырхан">
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav><div class="in">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>главная</button>
+  <button data-tab="materials"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/></svg>материалы</button>
+  <button data-tab="course"><svg viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z"/><path d="M6 10v5c3 3 9 3 12 0v-5"/></svg>курс</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>профиль</button>
+</div></nav>
+
+<script src="articles.js"></script>
+<script>
+/* ===== settings: change to your real accounts ===== */
+const CFG = {
+  bot: 'tekla_ai_bot',          // bot username without @ (for the waitlist link)
+  contact: 'imkdb', // your Telegram username for "написать мне"
+};
+
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0d0a18'); tg.setBackgroundColor('#0d0a18'); } catch {} }
+const A = window.ARTICLES, byId = Object.fromEntries(A.map(a => [a.id, a]));
+const CAT = {start: 'начни здесь', basics: 'основы', practice: 'практика', templates: 'шаблоны'};
+const $ = s => document.querySelector(s), view = $('#view');
+const store = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tk_' + k)) || []; } catch { return []; } },
+  set: (k, v) => { try { localStorage.setItem('tk_' + k, JSON.stringify(v)); } catch {} },
+};
+const haptic = () => { try { tg && tg.HapticFeedback.impactOccurred('light'); } catch {} };
+const openTg = path => { const url = 'https://t.me/' + path; if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank'); };
+
+// pixel agent sprite, same as on the site
+const BOT = ['...a...','...g...','.ggggg.','.gugug.','.ggggg.','..ggg..','.ggggg.','g.ggg.g','..g.g..'];
+function drawBot(cv, col) { const g = cv.getContext('2d'); g.clearRect(0, 0, 7, 9);
+  BOT.forEach((r, y) => [...r].forEach((c, x) => { if (c === '.') return; g.fillStyle = c === 'g' ? col : c === 'a' ? '#f2b36b' : '#fff'; g.fillRect(x, y, 1, 1); })); }
+drawBot($('#logoBot'), '#a26bff');
+
+/* ---------- pieces ---------- */
+const isMark = id => store.get('marks').includes(id), isRead = id => store.get('read').includes(id);
+function item(a, n) {
+  const ic = a.cat === 'templates' ? '🧩' : '📄';
+  return `<div class="item${isRead(a.id) ? ' read' : ''}" data-open="${a.id}">
+    ${n ? `<span class="n">${String(n).padStart(2, '0')}</span>` : `<span class="ic">${ic}</span>`}
+    <span class="tx"><b>${a.title}</b><p>${a.lead}</p><small>${a.cat === 'templates' ? 'шаблон' : 'статья'} · ${a.min} мин${a.new ? ' · <em>новое</em>' : ''}</small></span>
+    <button class="mark${isMark(a.id) ? ' on' : ''}" data-mark="${a.id}" aria-label="В закладки">${isMark(a.id) ? '★' : '☆'}</button>
+  </div>`;
+}
+
+/* ---------- views ---------- */
+const V = {};
+V.home = () => `
+  <section class="me">
+    <img src="me.jpg" alt="Батырхан Сеитханов">
+    <h1>Батырхан Сеитханов</h1>
+    <div class="role">CEO TEKLA AI · трекер стартапов</div>
+    <p>Объясняю <b>ИИ-агентов простым языком</b>: что это, зачем бизнесу и как начать без кода.</p>
+    <div class="facts">
+      <div><b>500+</b><span>трекшн-митингов со стартапами в Astana Hub</span></div>
+      <div><b>90%</b><span>операционки автоматизировал в своём бизнесе</span></div>
+    </div>
+  </section>
+  <div class="free">
+    <p>Собрал <b>${A.length} бесплатных материалов</b>, чтобы вы спокойно разобрались, нужен ли вам ИИ-агент и с чего начать.</p>
+    <button class="btn wide" data-tab="materials">перейти к материалам</button>
+    <small>без воды и «миллиона за месяц»</small>
+  </div>
+  <section class="sec">
+    <div class="sec-h"><h2>три шага <em>для старта</em></h2></div>
+    <div class="list">${A.filter(a => a.cat === 'start').map((a, i) => item(a, i + 1)).join('')}</div>
+  </section>
+  <section class="sec">
+    <div class="sec-h"><h2>полезное</h2><button data-tab="materials">все материалы</button></div>
+    <div class="list">${['safety', 'economy', 'tpl-prompt'].map(id => item(byId[id])).join('')}</div>
+  </section>
+  <section class="sec tiles">
+    <button class="tile" data-filter="basics"><i>◇</i><div><b>основы</b><span>агенты, инструменты, команды</span></div></button>
+    <button class="tile" data-filter="practice"><i>↗</i><div><b>практика</b><span>безопасность, деньги, план</span></div></button>
+  </section>
+  <div class="next">
+    <h2>если хотите <em>пойти дальше</em></h2>
+    <p>Соберём вашего первого агента под вашу задачу. Подробнее в разделе о курсе.</p>
+    <button class="btn" data-tab="course">узнать про курс</button>
+  </div>`;
+
+let filter = 'start';
+V.materials = () => {
+  const marks = store.get('marks');
+  const list = filter === 'all' ? A : filter === 'marks' ? A.filter(a => marks.includes(a.id)) : A.filter(a => a.cat === filter);
+  const chip = (k, label) => `<button class="${filter === k ? 'on' : ''}" data-filter="${k}">${label}</button>`;
+  return `
+  <div class="big"><h1>все <em>материалы</em></h1><p>статьи и шаблоны про ИИ-агентов для новичков</p></div>
+  <div class="chips">${Object.entries(CAT).map(([k, v]) => chip(k, v)).join('')}${chip('all', 'все')}${chip('marks', '★ ' + marks.length)}</div>
+  <div class="count"><span>${list.length} ${plural(list.length, 'материал', 'материала', 'материалов')}</span><span>в своём темпе</span></div>
+  <div class="list">${list.map(a => item(a)).join('') || '<p class="muted" style="padding:24px 0">Здесь пока пусто. Отмечайте материалы звёздочкой ☆.</p>'}</div>`;
+};
+
+V.article = id => {
+  const a = byId[id], i = A.indexOf(a), nx = A[i + 1];
+  const read = store.get('read'); if (!read.includes(id)) { read.push(id); store.set('read', read); }
+  return `<article class="art">
+    <div class="eyebrow">${CAT[a.cat]}</div>
+    <h1>${a.title}</h1>
+    <div class="meta">${a.cat === 'templates' ? 'шаблон' : 'статья'} · ${a.min} мин чтения</div>
+    <div class="body">${a.body}</div>
+    <div class="art-end">
+      ${nx ? `<div class="muted" style="font-size:13px">дальше</div>${item(nx)}` : ''}
+      <div class="next" style="margin-top:6px"><h2>хотите разобрать <em>свою задачу?</em></h2><p>На курсе соберём агента под ваш бизнес.</p><button class="btn" data-tab="course">про курс</button></div>
+    </div>
+  </article>`;
+};
+
+V.course = () => `
+  <div class="big"><div class="eyebrow">основное обучение с Батырханом</div><h1>вы здесь, значит вам <em>интересны агенты</em></h1><p>и я хорошо понимаю почему)</p></div>
+  <section class="sec">
+    <div class="sec-h"><h2>мой <em>путь</em></h2></div>
+    <div class="path">
+      <div><b>2019</b><span>Назарбаев Университет, экономика</span></div>
+      <div><b>2020–22</b><span>трекер Astana Hub: 500+ трекшн-митингов со стартапами</span></div>
+      <div><b>2020</b><span>свой бизнес, 90% операционки на автоматизации</span></div>
+      <div><b>2024</b><span>TEKLA AI: ИИ-агенты для бизнеса</span></div>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:15px">Сначала считаю экономику, потом выбираю технологию. Этому и учу.</p>
+  </section>
+  <section class="sec">
+    <div class="sec-h"><h2>что будем <em>разбирать</em></h2></div>
+    <div class="cards">
+      <div><b><i>01</i>Как думает ИИ-агент</b><span>модели, инструкции, где агент нужен, а где нет</span></div>
+      <div><b><i>02</i>Роли и промпты</b><span>пишем инструкции, которые работают</span></div>
+      <div><b><i>03</i>Инструменты и API</b><span>подключаем таблицы, CRM и мессенджеры без кода</span></div>
+      <div><b><i>04</i>Команда агентов</b><span>оркестратор и роли под одну задачу</span></div>
+      <div><b><i>05</i>Агент приносит деньги</b><span>считаем пользу и внедряем в бизнес</span></div>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-h"><h2>как это <em>выглядит</em></h2></div>
+    <div class="demo">
+      <div class="bots">
+        <div style="--c:#7ad7ff"><canvas width="7" height="9"></canvas><span>аналитик</span></div>
+        <div style="--c:#6fd08c"><canvas width="7" height="9"></canvas><span>копирайтер</span></div>
+        <div style="--c:#ff7ac6"><canvas width="7" height="9"></canvas><span>дизайнер</span></div>
+        <div style="--c:#c9a7ff"><canvas width="7" height="9"></canvas><span>программист</span></div>
+      </div>
+      <p id="demoTx">команда агентов передаёт задачу по цепочке</p>
+    </div>
+  </section>
+  <section class="sec">
+    <div class="sec-h"><h2>с чего <em>начнём</em></h2></div>
+    <p class="muted" style="margin-bottom:14px">Сначала просто поговорим. Мне важно понять вашу задачу.</p>
+    <ul class="checks">
+      <li><b>выслушаю</b><span>ваши идеи, сомнения и задачи</span></li>
+      <li><b>пойму старт</b><span>с чего вы начинаете и куда хотите прийти</span></li>
+      <li><b>скажу честно</b><span>нужен ли вам курс, или хватит бесплатных материалов</span></li>
+    </ul>
+  </section>
+  <div class="dark">
+    <h2>без какого-либо <em>давления)</em></h2>
+    <p>Курс скоро стартует. Запишитесь в лист ожидания или напишите мне напрямую.</p>
+    <button class="btn wide" data-tg="${CFG.bot}?start=waitlist">в лист ожидания</button>
+    <button class="btn ghost wide" data-tg="${CFG.contact}">написать мне</button>
+  </div>`;
+
+V.profile = () => {
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user, read = store.get('read').filter(id => byId[id]), marks = store.get('marks').filter(id => byId[id]);
+  const pct = Math.round(read.length / A.length * 100);
+  return `
+  <div class="big"><h1>привет${u && u.first_name ? ', ' + esc(u.first_name) : ''} 👋</h1><p>ваш прогресс в базе</p></div>
+  <div class="prog"><b>${read.length} из ${A.length}</b> <span class="muted">материалов прочитано</span><div class="bar"><i style="width:${pct}%"></i></div><small class="muted">${pct === 100 ? 'всё прочитано, время собрать первого агента' : 'читайте в своём темпе, прогресс сохраняется'}</small></div>
+  <section class="sec">
+    <div class="sec-h"><h2>закладки</h2></div>
+    <div class="list">${marks.map(id => item(byId[id])).join('') || '<p class="muted">Отмечайте материалы звёздочкой ☆, и они появятся здесь.</p>'}</div>
+  </section>
+  <section class="sec">
+    <div class="sec-h"><h2>о базе</h2></div>
+    <p class="muted" style="font-size:15px">TEKLA AI · база для тех, кто только начинает с ИИ-агентами. Материалы бесплатные и пополняются.</p>
+    <button class="btn ghost" style="margin-top:16px" data-tg="${CFG.contact}">задать вопрос</button>
+  </section>`;
+};
+
+/* ---------- router ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
+let tab = 'home', stack = [];
+function show(name, arg, push = true) {
+  if (push && name === 'article') stack.push(tab);
+  if (name !== 'article') { tab = name; stack = []; }
+  view.innerHTML = `<div class="view">${V[name](arg)}</div>`;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === (name === 'article' ? stack[stack.length - 1] : name)));
+  if (tg) name === 'article' ? tg.BackButton.show() : tg.BackButton.hide();
+  scrollTo(0, 0);
+  if (name === 'course') runDemo();
+}
+function back() { const t = stack.pop(); show(t || 'home', undefined, false); }
+if (tg) tg.BackButton.onClick(back);
+
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-mark]');
+  if (m) { e.stopPropagation(); const id = m.dataset.mark, marks = store.get('marks'), i = marks.indexOf(id);
+    i < 0 ? marks.push(id) : marks.splice(i, 1); store.set('marks', marks); haptic();
+    m.classList.toggle('on', i < 0); m.textContent = i < 0 ? '★' : '☆';
+    if (tab === 'materials' && filter === 'marks' && !document.querySelector('.art')) show('materials'); return; }
+  const o = e.target.closest('[data-open]'); if (o) { show('article', o.dataset.open); return; }
+  const f = e.target.closest('[data-filter]'); if (f) { filter = f.dataset.filter; show('materials'); return; }
+  const t = e.target.closest('[data-tab]'); if (t) { haptic(); show(t.dataset.tab); return; }
+  const l = e.target.closest('[data-tg]'); if (l) { haptic(); openTg(l.dataset.tg); return; }
+  const c = e.target.closest('.copy'); if (c) { const txt = c.previousElementSibling.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => c.textContent = 'скопировано ✓').catch(() => c.textContent = 'выделите текст и скопируйте'); }
+});
+// copy buttons under templates
+new MutationObserver(() => document.querySelectorAll('.art pre').forEach(p => { if (!p.nextElementSibling || !p.nextElementSibling.classList.contains('copy')) p.insertAdjacentHTML('afterend', '<button class="btn ghost copy">скопировать шаблон</button>'); }))
+  .observe(view, {childList: true});
+
+// course demo: agents light up one after another
+let demoT;
+function runDemo() {
+  clearTimeout(demoT);
+  const bots = [...document.querySelectorAll('.bots div')], tx = $('#demoTx'), cols = ['#7ad7ff', '#6fd08c', '#ff7ac6', '#c9a7ff'];
+  const lines = ['аналитик нашёл 3 сегмента клиентов', 'копирайтер написал 6 заголовков', 'дизайнер собрал 4 баннера', 'программист подключил заявки к CRM'];
+  bots.forEach((b, i) => drawBot(b.querySelector('canvas'), cols[i]));
+  let i = 0;
+  const step = () => { if (!tx.isConnected) return; bots.forEach((b, j) => b.classList.toggle('on', j <= i % 5 && i % 5 < 4)); tx.textContent = i % 5 < 4 ? lines[i % 5] : 'готово: человек проверяет и запускает'; i++; demoT = setTimeout(step, 1600); };
+  step();
+}
+
+show('home');
+</script>
+</body>
+</html>
