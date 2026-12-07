@@ -180,6 +180,25 @@ details p{margin-top:8px;font-size:14.5px;color:var(--muted)}
 .painpick button{padding:10px 14px;border-radius:14px;background:#120d22;border:1px solid var(--line);font-size:14px;font-weight:600;text-align:left}
 .painpick button:active{border-color:var(--violet)}
 
+.up{margin-top:26px;border:1px solid #4a3a7e;border-radius:var(--r);padding:18px 16px;background:radial-gradient(110% 80% at 100% 0%,rgba(162,107,255,.18),transparent 60%),#120d22}
+.up h3{font-size:16px;margin-bottom:8px}
+.up>p{font-size:14.5px;color:var(--muted);margin-bottom:14px}
+.vs{display:flex;flex-direction:column;gap:8px}
+.vs div{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13.5px}
+.vs span{padding:10px 12px;border-radius:12px;background:#0a0814;border:1px solid var(--line);color:var(--muted)}
+.vs span+span{color:var(--text);border-color:#4a3a7e;background:#1a1236}
+.vs .hd span{background:none;border:0;padding:0 2px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.vs .hd span+span{color:var(--gold);background:none}
+.up .btn{margin-top:16px}
+.mods{display:flex;flex-direction:column;gap:10px}
+.mods div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px}
+.mods b{display:block;font-size:15.5px;margin-bottom:4px}
+.mods b i{font-style:normal;color:var(--gold);font:700 12px Unbounded,Manrope,sans-serif;margin-right:8px}
+.mods span{display:block;font-size:14px;color:var(--muted)}
+.mods small{display:block;margin-top:8px;font-size:13px;color:var(--violet2)}
+.dirs.plain{display:flex;flex-wrap:wrap;gap:7px}
+.dirs.plain span{padding:7px 12px;border-radius:99px;background:#120d22;border:1px solid var(--line);font-size:13px}
+
 /* profile */
 .prog{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
 .prog .bar{height:8px;border-radius:8px;background:#0a0814;overflow:hidden;margin:12px 0 6px}
@@ -269,7 +288,7 @@ V.home = () => `
     <img src="me.jpg" alt="Батырхан Сеитханов">
     <h1>Батырхан Сеитханов</h1>
     <div class="role">CEO TEKLA AI · трекер стартапов</div>
-    <p>Собираю <b>ИИ-агентов для бизнеса</b> и учу этому без кода. Простым языком, на примерах из Казахстана.</p>
+    <p>Собираю <b>ИИ-помощников</b> для бизнеса и работы и учу этому без кода. Простым языком, на понятных примерах.</p>
     <div class="facts">
       <div><b>500+</b><span>трекшн-митингов со стартапами в Astana Hub</span></div>
       <div><b>90%</b><span>операционки автоматизировал в своём бизнесе</span></div>
@@ -283,10 +302,11 @@ V.home = () => `
       <button data-dept="marketing">нет времени на контент</button>
       <button data-dept="finance">не вижу, куда уходят деньги</button>
       <button data-dept="boss">всё держится на мне</button>
+      <button data-dept="free">просто хочу попробовать</button>
     </div>
   </section>
   <div class="free">
-    <p>Добро пожаловать на <b>ИИ-кухню</b>: ${G.length} агентов с рецептами, ${A.length} коротких статей и заготовки. Бесплатно.</p>
+    <p>Добро пожаловать на <b>ИИ-кухню</b>: ${G.filter(a => a.recipe).length} бесплатных агентов с готовыми рецептами, ${A.length} коротких статей и заготовки.</p>
     <button class="btn wide" data-tab="agents">открыть меню агентов</button>
     <small>без воды и «миллиона за месяц»</small>
   </div>
@@ -304,7 +324,7 @@ V.home = () => `
   </section>
   <div class="next">
     <h2>хотите таких агентов <em>под свой бизнес?</em></h2>
-    <p>На курсе соберёте 3+ агента под свои задачи и получите библиотеку из 60 готовых.</p>
+    <p>На курсе научитесь настраивать агентов под свою работу: они знают ваше дело и сами работают в ваших программах.</p>
     <button class="btn" data-tab="course">смотреть программу</button>
   </div>`;
 
@@ -346,8 +366,8 @@ V.agents = () => {
   <div class="chips">${chip('all', 'все')}${chip('free', 'с рецептом')}${Object.entries(DEPTS).map(([k, v]) => chip(k, v)).join('')}</div>
   <div style="margin-top:6px">${list.map(agentCard).join('')}</div>
   <div class="next">
-    <h2>это ${G.length} из <em>100 агентов</em></h2>
-    <p>Полная библиотека с инструкциями в 11 направлениях: от продаж до маркетплейсов. Открывается на курсе.</p>
+    <h2>рецепты дают <em>первый результат</em></h2>
+    <p>А на курсе вы научитесь настраивать агентов под свои задачи и подключать их к своим программам. Плюс закрытая библиотека рецептов, которая пополняется каждый месяц.</p>
     <button class="btn" data-tab="course">что внутри курса</button>
   </div>`;
 };
@@ -355,7 +375,7 @@ V.agents = () => {
 V.agent = id => {
   const a = agentById[id], l = LVL[a.lvl];
   return `<article class="art">
-    <div class="eyebrow">${DEPTS[a.dept]} · агент №${a.n} из 100</div>
+    <div class="eyebrow">${DEPTS[a.dept]}</div>
     <h1>${a.name}</h1>
     <div class="row" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px"><span class="tag ${a.lvl}">${l.name} · ${l.time}</span>${rub(a)}</div>
     <div class="pain"><small>знакомо?</small>${a.pain}</div>
@@ -364,47 +384,65 @@ V.agent = id => {
       <h3>на чём собрать</h3><p>${a.tools}</p>
       <h3>как устроен</h3><ol class="steps">${a.how.map(s => `<li>${s}</li>`).join('')}</ol>
       ${a.note ? `<div class="note">${a.note}</div>` : ''}
-      ${a.recipe ? `<h3>рецепт: скопируйте в Claude</h3><pre>${esc(a.recipe)}</pre>` : ''}
+      ${a.recipe ? `<h3>рецепт: скопируйте в Claude</h3><pre>${esc(a.recipe)}</pre><p class="muted" style="font-size:13.5px;margin-top:12px">Замените текст в [скобках] на свой и вставьте в Claude.</p>` : ''}
     </div>
     <div class="art-end">
       ${a.recipe
-        ? `<div class="next" style="margin-top:6px"><h2>получилось? <em>это только начало</em></h2><p>Этот агент делает одну задачу. На курсе соединяем агентов с почтой, CRM и мессенджерами, чтобы они работали без вас.</p><button class="btn" data-tab="course">программа курса</button></div>`
+        ? `<div class="up"><h3>важно: это <em style="font-style:normal;color:var(--gold)">универсальный</em> агент</h3><p>Он не знает ваш бизнес, не подключён к вашим программам и работает, только пока вы с ним в чате. Для первого результата этого хватает. Но его можно сделать намного сильнее:</p><div class="vs"><div class="hd"><span>сейчас</span><span>после настройки</span></div>${a.upgrade.map(([x, y]) => `<div><span>${x}</span><span>${y}</span></div>`).join('')}</div><button class="btn wide" data-tab="course">как настроить под свою задачу</button></div>`
         : `<div class="next" style="margin-top:6px"><h2>этого агента <em>собираем на курсе</em></h2><p>Уровень «${l.name}»: ${l.how}. Пошагово, с готовым шаблоном, под ваш бизнес.</p><button class="btn" data-tab="course">программа курса</button><button class="btn ghost" style="margin-top:10px" data-tg="${CFG.contact}">спросить про своего агента</button></div>`}
     </div>
   </article>`;
 };
 
 V.course = () => `
-  <div class="big"><div class="eyebrow">курс TEKLA AI · первый поток</div><h1>ИИ-агенты для бизнеса <em>без кода</em></h1><p>Соберёте агентов, которые забирают рутину в продажах, маркетинге, финансах и документах. На Claude, под ваши задачи.</p></div>
+  <div class="big"><div class="eyebrow">курс TEKLA AI · первый поток</div><h1>ИИ-помощники, которые <em>делают рутину за вас</em></h1><p>Научитесь собирать и настраивать ИИ-агентов под свою работу. Без кода и сложных слов. Для владельцев бизнеса, специалистов и всех, кто хочет разобраться в ИИ.</p></div>
 
   <section class="sec">
     <div class="sec-h"><h2>узнаёте <em>себя?</em></h2></div>
     <ul class="pains">
-      <li>заявки приходят ночью, а отвечаете вы утром</li>
-      <li>КП, отчёты и договоры съедают вечера</li>
-      <li>ушёл сотрудник, и процесс встал: всё было у него в голове</li>
-      <li>про ИИ читали много, а что сделать завтра в своём бизнесе, непонятно</li>
+      <li>вечера уходят на письма, отчёты, таблицы и документы</li>
+      <li>пробовали ChatGPT, а ответы выходят общими и бесполезными</li>
+      <li>клиенты пишут ночью, а отвечаете вы утром</li>
+      <li>кажется, что ИИ для программистов, и вы отстаёте</li>
     </ul>
-    <p class="muted" style="margin-top:12px;font-size:15px">Дело не в лени. Просто рутину до сих пор делают люди.</p>
+    <p class="muted" style="margin-top:12px;font-size:15px">Дело не в вас. Просто рутину до сих пор делают люди, а не помощники.</p>
   </section>
 
   <section class="sec">
-    <div class="sec-h"><h2>что будет <em>в конце</em></h2></div>
-    <div class="facts three">
-      <div><b>3+</b><span>работающих агента под ваши задачи</span></div>
-      <div><b>60</b><span>готовых агентов в библиотеке</span></div>
-      <div><b>+3–5</b><span>новых агентов каждый месяц</span></div>
+    <div class="sec-h"><h2>бесплатный рецепт <em>и курс</em></h2></div>
+    <p class="muted" style="font-size:15px;margin-bottom:14px">Рецепты на ИИ-кухне дают первый результат. Курс превращает их в помощников, которые работают на вас каждый день.</p>
+    <div class="vs">
+      <div class="hd"><span>рецепт на кухне</span><span>на курсе</span></div>
+      <div><span>универсальный, для всех</span><span>настроен под вашу задачу и ваш стиль</span></div>
+      <div><span>не знает ваших цен и правил</span><span>знает ваши документы, прайсы и клиентов</span></div>
+      <div><span>данные копируете вручную</span><span>сам работает в почте, таблицах, календаре</span></div>
+      <div><span>работает, пока вы в чате</span><span>работает по расписанию и 24/7</span></div>
+      <div><span>один агент на одну задачу</span><span>команда агентов передаёт работу друг другу</span></div>
+      <div><span>проверяете наугад</span><span>знаете, где он ошибается и как это проверить</span></div>
     </div>
   </section>
 
   <section class="sec">
-    <div class="sec-h"><h2>программа: <em>от простого к сложному</em></h2></div>
-    <div class="weeks">
-      <div><i>неделя 1</i><b>Первый агент за вечер</b><span>Claude Projects и Skills: роль, знания, навык. Только Claude, без подключений.</span><small>собираем: генератор КП · проверку договора · разбор выписки</small></div>
-      <div><i>неделя 2</i><b>Агент работает в ваших программах</b><span>Коннекторы Gmail, Google Drive, Календарь, Notion, Canva и Cowork: агент сам работает по расписанию.</span><small>собираем: утренний брифинг · дожим сделок · ответы на отзывы</small></div>
-      <div><i>неделя 3</i><b>Команда агентов</b><span>Агенты передают работу друг другу, как сотрудники отдела.</span><small>собираем: цифровой отдел продаж · контент-завод · рекрутинг</small></div>
-      <div><i>неделя 4</i><b>Агент 24/7 в мессенджере</b><span>n8n или Make + WhatsApp / Telegram + CRM. Считаем окупаемость и запускаем в работу.</span><small>собираем: продавца в мессенджере · запись на услугу</small></div>
+    <div class="sec-h"><h2>программа</h2></div>
+    <div class="mods">
+      <div><b><i>01</i>Как говорить с ИИ, чтобы он понимал с первого раза</b><span>Почему ответы бывают общими и как писать инструкции, которые работают.</span><small>результат: ИИ отвечает по делу, а не «водой»</small></div>
+      <div><b><i>02</i>Свой помощник со своими знаниями</b><span>Загружаем ваши документы, прайсы, примеры. Учим писать вашим языком.</span><small>результат: первый агент, который знает ваше дело</small></div>
+      <div><b><i>03</i>Агент работает в ваших программах</b><span>Почта, таблицы, календарь, документы. Задачи по расписанию, пока вы заняты.</span><small>результат: утренняя сводка, напоминания, отчёты без вас</small></div>
+      <div><b><i>04</i>Команда агентов</b><span>Несколько помощников передают работу друг другу, как сотрудники отдела.</span><small>результат: цепочка от заявки до готового предложения</small></div>
+      <div><b><i>05</i>Агент на связи 24/7</b><span>Отвечает клиентам в WhatsApp и Telegram и передаёт вам сложные вопросы.</span><small>результат: ни одна заявка не теряется ночью</small></div>
+      <div><b><i>06</i>Безопасность и польза</b><span>Что доверять агенту, а что нет. Как посчитать, сколько времени и денег он экономит.</span><small>результат: вы спокойно пускаете агента в работу</small></div>
     </div>
+    <div class="note">Модули 01–02 подойдут всем, даже если у вас нет бизнеса: для работы, учёбы и своих дел.</div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><h2>что останется <em>с вами</em></h2></div>
+    <ul class="checks">
+      <li><b>свои агенты под ваши задачи</b><span>не шаблоны, а помощники, которые уже работают</span></li>
+      <li><b>умение собирать новых самому</b><span>появилась новая задача, и вы знаете, как её отдать агенту</span></li>
+      <li><b>закрытая библиотека рецептов</b><span>агенты для продаж, маркетинга, финансов, документов и других задач. Пополняется каждый месяц</span></li>
+    </ul>
+    <div class="dirs plain" style="margin-top:16px">${window.CATALOG.map(n => `<span>${n}</span>`).join('')}</div>
   </section>
 
   <section class="sec">
@@ -416,40 +454,28 @@ V.course = () => `
         <div style="--c:#ff7ac6"><canvas width="7" height="9"></canvas><span>дожим</span></div>
         <div style="--c:#c9a7ff"><canvas width="7" height="9"></canvas><span>отчёт</span></div>
       </div>
-      <p id="demoTx">цифровой отдел продаж передаёт клиента по цепочке</p>
+      <p id="demoTx">команда агентов передаёт клиента по цепочке</p>
     </div>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2>библиотека: <em>100 агентов</em></h2></div>
-    <p class="muted" style="font-size:15px">60 входят с первого потока, ещё 40 добавляются по 3–5 в месяц. Каждый с инструкцией: на чём собрать и как.</p>
-    <div class="dirs">${window.CATALOG.map(([n, c]) => `<div><span>${n}</span><b>${c}</b></div>`).join('')}</div>
-    <button class="btn ghost wide" data-tab="agents">попробовать ${G.length} бесплатно</button>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2>три уровня <em>сложности</em></h2></div>
-    <div class="lvls">${Object.entries(LVL).map(([k, l]) => `<div><span class="tag ${k}">${l.name}</span><span><b>${l.time}</b> · ${l.how}</span></div>`).join('')}</div>
-    <div class="note">Примерно треть агентов лёгкие. С них и начинаем, чтобы первый результат был в первый же день.</div>
   </section>
 
   <section class="sec two">
     <div><div class="sec-h"><h2>кому <em>подойдёт</em></h2></div>
       <ul class="checks">
-        <li><b>владельцам малого и среднего бизнеса</b><span>которые сами тянут продажи, документы и цифры</span></li>
-        <li><b>руководителям и маркетологам</b><span>которым нужно больше результата без новых людей</span></li>
-        <li><b>продавцам на Kaspi, Wildberries, Ozon</b><span>карточки, цены конкурентов, ответы покупателям</span></li>
+        <li><b>владельцам бизнеса</b><span>которые сами тянут продажи, документы и цифры</span></li>
+        <li><b>специалистам и сотрудникам</b><span>продажи, маркетинг, бухгалтерия, HR: меньше рутины, больше результата</span></li>
+        <li><b>фрилансерам и самозанятым</b><span>помощник, который берёт на себя переписку и бумаги</span></li>
+        <li><b>всем, кто хочет разобраться в ИИ</b><span>с нуля, простым языком, на понятных примерах</span></li>
       </ul></div>
     <div><div class="sec-h"><h2>не <em>подойдёт</em></h2></div>
       <ul class="checks no">
-        <li><b>тем, кто ищет кнопку «заработать»</b><span>агент экономит время, а не делает бизнес за вас</span></li>
+        <li><b>тем, кто ищет кнопку «заработать»</b><span>агент экономит время, а не делает работу за вас целиком</span></li>
         <li><b>тем, кто хочет писать код</b><span>у нас всё без кода</span></li>
       </ul></div>
   </section>
 
   <section class="sec">
     <div class="sec-h"><h2>честно <em>о границах</em></h2></div>
-    <p class="muted" style="font-size:15px">Агенты готовят, человек подтверждает. Платежи, договоры и публикации уходят только после вашего «да». Этому учим с первого дня.</p>
+    <p class="muted" style="font-size:15px">Агенты готовят, человек подтверждает. Деньги, договоры и публикации уходят только после вашего «да». Этому учим с первого модуля.</p>
   </section>
 
   <section class="sec">
@@ -460,20 +486,20 @@ V.course = () => `
       <div><b>2020</b><span>свой бизнес, 90% операционки на автоматизации</span></div>
       <div><b>2024</b><span>TEKLA AI: ИИ-агенты для бизнеса</span></div>
     </div>
-    <p class="muted" style="margin-top:14px;font-size:15px">Сначала считаю экономику, потом выбираю технологию. Этому и учу.</p>
+    <p class="muted" style="margin-top:14px;font-size:15px">Сначала считаю пользу, потом выбираю технологию. Этому и учу.</p>
   </section>
 
   <section class="sec">
     <div class="sec-h"><h2>вопросы</h2></div>
-    <details><summary>Нужно уметь программировать?</summary><p>Нет. Лёгкие и средние агенты собираются в Claude мышкой и текстом. Сложные в n8n или Make: это тоже блоки, а не код.</p></details>
-    <details><summary>Сколько времени нужно?</summary><p>Лёгкий агент 15–30 минут, средний 1–2 часа, сложный примерно полдня. Начинаем с лёгких.</p></details>
-    <details><summary>Подойдёт моему бизнесу?</summary><p>В библиотеке 11 направлений: от продаж и сервиса до финансов и маркетплейсов. Если сомневаетесь, напишите мне: скажу честно.</p></details>
-    <details><summary>Нужны платные сервисы?</summary><p>Для части агентов нужна подписка Claude, для агентов 24/7 ещё n8n или Make. На старте разберём, что нужно именно вам, чтобы не платить лишнего.</p></details>
+    <details><summary>Я никогда не работал с ИИ. Справлюсь?</summary><p>Да. Начинаем с нуля и объясняем без сложных слов. Если умеете писать сообщения в WhatsApp, справитесь.</p></details>
+    <details><summary>У меня нет бизнеса. Мне подойдёт?</summary><p>Да. Помощники нужны и для работы, и для своих дел: письма, отчёты, учёба, планирование. Первые модули именно про это.</p></details>
+    <details><summary>Нужно уметь программировать?</summary><p>Нет. Всё собирается мышкой и обычным текстом.</p></details>
+    <details><summary>Нужны платные сервисы?</summary><p>Для начала хватит бесплатных версий. Для агентов, которые работают сами и круглосуточно, понадобятся подписки. Разберём, что нужно именно вам, чтобы не платить лишнего.</p></details>
   </section>
 
   <div class="dark">
     <h2>первый поток <em>набирается</em></h2>
-    <p>Запишитесь в лист ожидания: напишу первым, когда откроется запись. Или напишите мне, разберём вашу задачу, и я честно скажу, нужен ли вам курс.</p>
+    <p>Запишитесь в лист ожидания, и я напишу первым, когда откроется запись. Или напишите мне: разберём вашу задачу, и я честно скажу, нужен ли вам курс.</p>
     <button class="btn wide" data-tg="${CFG.bot}?start=waitlist">в лист ожидания</button>
     <button class="btn ghost wide" data-tg="${CFG.contact}">написать мне</button>
   </div>`;
