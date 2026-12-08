@@ -177,6 +177,21 @@ details summary:after{content:"+";color:var(--gold);font-weight:700}
 details[open] summary:after{content:"–"}
 details p{margin-top:8px;font-size:14.5px;color:var(--muted)}
 .painpick{display:flex;flex-wrap:wrap;gap:8px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.ev.soon{border-color:#4a3a7e;background:radial-gradient(110% 80% at 100% 0%,rgba(162,107,255,.22),transparent 60%),var(--card)}
+.ev .hd{display:flex;gap:14px;align-items:center}
+.ev .d{flex:none;width:54px;padding:7px 0;border-radius:14px;background:#0f0b1d;border:1px solid var(--line);text-align:center;line-height:1.1}
+.ev .d b{display:block;font:700 20px Unbounded,Manrope,sans-serif;color:var(--gold)}
+.ev .d span{font-size:12px;color:var(--muted)}
+.ev h3{font-size:15.5px;margin-bottom:4px}
+.ev .w{font-size:13.5px;color:var(--muted)}
+.ev .ab{font-size:14.5px;color:#d9d3ea;margin:12px 0 8px}
+.ev ul{list-style:none;margin:0 0 6px;font-size:14px;color:var(--muted)}
+.ev li{padding-left:16px;position:relative;margin-bottom:4px}
+.ev li:before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+.ev .row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.ev .bt{display:flex;gap:8px}.ev .bt .btn{flex:1;padding:12px 10px;font-size:14px}
+.ev.past{opacity:.75}.ev.past .d b{color:var(--muted)}
 .painpick button{padding:10px 14px;border-radius:14px;background:#120d22;border:1px solid var(--line);font-size:14px;font-weight:600;text-align:left}
 .painpick button:active{border-color:var(--violet)}
 
@@ -247,11 +262,18 @@ const A = window.ARTICLES, byId = Object.fromEntries(A.map(a => [a.id, a]));
 const CAT = {start: 'начни здесь', basics: 'основы', practice: 'практика', templates: 'заготовки'};
 const G = window.AGENTS, agentById = Object.fromEntries(G.map(a => [a.id, a])), DEPTS = window.DEPTS, LVL = window.LVL;
 const $ = s => document.querySelector(s), view = $('#view');
+// community meetups from events.json (the bot reads the same file)
+let EV = [];
+const evStart = e => Date.parse(e.date + 'T' + e.time + ':00+05:00');
+const evSoon = () => EV.filter(e => evStart(e) + (e.min || 90) * 6e4 > Date.now()).sort((a, b) => evStart(a) - evStart(b));
+const evPast = () => EV.filter(e => evStart(e) + (e.min || 90) * 6e4 <= Date.now()).sort((a, b) => evStart(b) - evStart(a));
+fetch('events.json', {cache: 'no-cache'}).then(r => r.json()).then(list => { EV = list; if (cur[0] === 'home' || cur[0] === 'events' || cur[0] === 'profile') show(cur[0], cur[1], false); }).catch(() => {});
 const store = {
   get: k => { try { return JSON.parse(localStorage.getItem('tk_' + k)) || []; } catch { return []; } },
   set: (k, v) => { try { localStorage.setItem('tk_' + k, JSON.stringify(v)); } catch {} },
 };
 const haptic = () => { try { tg && tg.HapticFeedback.impactOccurred('light'); } catch {} };
+const openUrl = url => { if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank'); };
 const openTg = path => { const url = 'https://t.me/' + path; if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank'); };
 
 // pixel agent sprite, same as on the site
@@ -283,6 +305,35 @@ function agentCard(a) {
   </button>`;
 }
 
+const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+function calUrl(e) {
+  const f = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, ''), s = evStart(e);
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action: 'TEMPLATE', text: e.title, dates: f(s) + '/' + f(s + (e.min || 90) * 6e4), details: e.about || '', location: e.format === 'online' ? 'онлайн' : e.place});
+}
+function evCard(e, full) {
+  const [y, m, d] = e.date.split('-').map(Number), wd = WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()], past = evStart(e) < Date.now();
+  return `<div class="ev${full === 'soon' ? ' soon' : ''}${past ? ' past' : ''}">
+    <div class="hd"><div class="d"><b>${d}</b><span>${MON[m - 1]}</span></div>
+      <div><h3>${esc(e.title)}</h3><div class="w">${wd}, ${e.time} · ${e.format === 'online' ? 'онлайн' : esc(e.place.split(',')[0])}</div></div></div>
+    ${full ? `<p class="ab">${esc(e.about)}</p>
+      ${e.plan && e.plan.length ? `<ul>${e.plan.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+      <div class="row"><span class="tag free">бесплатно</span><span class="tag plain">${e.format === 'online' ? 'онлайн' : 'офлайн'} · ${e.min || 90} мин</span>${e.seats ? `<span class="tag plain">${e.seats} мест</span>` : ''}</div>` : ''}
+    ${past ? (e.rec ? `<button class="btn ghost wide" data-href="${esc(e.rec)}">запись и материалы</button>` : '')
+      : `<div class="bt"><button class="btn" data-tg="${CFG.bot}?start=ev_${e.id}">записаться</button>${full ? `<button class="btn ghost" data-href="${esc(calUrl(e))}">в календарь</button>` : `<button class="btn ghost" data-go="events">подробнее</button>`}</div>`}
+  </div>`;
+}
+
+V.events = () => {
+  const soon = evSoon(), past = evPast().filter(e => e.rec);
+  return `
+  <div class="big"><h1>встречи <em>ИИ-сообщества</em></h1><p>Бесплатные встречи вживую и онлайн: разбираем задачи бизнеса и вместе собираем агентов.</p></div>
+  <section class="sec" style="margin-top:20px">${soon.map((e, i) => evCard(e, i ? 'full' : 'soon')).join('') || '<p class="muted">Новых встреч пока нет. Анонс придёт в бота, следите за сообщениями.</p>'}</section>
+  <p class="muted" style="font-size:13.5px">Записаться: нажмите кнопку, и бот подтвердит запись, пришлёт напоминание за день и за час.</p>
+  ${past.length ? `<section class="sec"><div class="sec-h"><h2>прошедшие</h2></div>${past.map(e => evCard(e)).join('')}</section>` : ''}
+  <button class="btn ghost wide" style="margin-top:22px" data-tg="${CFG.contact}">предложить тему встречи</button>`;
+};
+
 V.home = () => `
   <section class="me">
     <img src="me.jpg" alt="Батырхан Сеитханов">
@@ -294,6 +345,10 @@ V.home = () => `
       <div><b>90%</b><span>операционки автоматизировал в своём бизнесе</span></div>
     </div>
   </section>
+  ${evSoon().length ? `<section class="sec">
+    <div class="sec-h"><h2>ближайшая <em>встреча</em></h2><button data-go="events">все встречи</button></div>
+    ${evCard(evSoon()[0])}
+  </section>` : ''}
   <section class="sec">
     <div class="sec-h"><h2>что сейчас <em>болит?</em></h2></div>
     <div class="painpick">
@@ -515,6 +570,10 @@ V.profile = () => {
     <div class="list">${marks.map(id => item(byId[id])).join('') || '<p class="muted">Отмечайте материалы звёздочкой ☆, и они появятся здесь.</p>'}</div>
   </section>
   <section class="sec">
+    <div class="sec-h"><h2>встречи <em>сообщества</em></h2><button data-go="events">все</button></div>
+    ${evSoon().length ? evCard(evSoon()[0]) : '<p class="muted">Скоро анонс новых встреч.</p>'}
+  </section>
+  <section class="sec">
     <div class="sec-h"><h2>об ИИ-кухне</h2></div>
     <p class="muted" style="font-size:15px">TEKLA AI · ИИ-кухня: рецепты агентов, статьи и заготовки для тех, кто только начинает. Бесплатно, пополняется.</p>
     <button class="btn ghost" style="margin-top:16px" data-tg="${CFG.contact}">задать вопрос</button>
@@ -526,7 +585,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
 // tabs reset the history; articles and agents stack on top so Back returns where you came from
 let tab = 'home', stack = [], cur = ['home'];
-const SUB = {article: 1, agent: 1};
+const SUB = {article: 1, agent: 1, events: 1};
 function show(name, arg, push = true) {
   if (SUB[name]) { if (push) stack.push(cur); } else { tab = name; stack = []; }
   cur = [name, arg];
@@ -550,6 +609,8 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-dept]'); if (d) { haptic(); dept = d.dataset.dept; show('agents'); return; }
   const f = e.target.closest('[data-filter]'); if (f) { filter = f.dataset.filter; show('materials'); return; }
   const t = e.target.closest('[data-tab]'); if (t) { haptic(); if (t.dataset.tab === 'agents') dept = 'all'; show(t.dataset.tab); return; }
+  const ev = e.target.closest('[data-go]'); if (ev) { haptic(); show(ev.dataset.go); return; }
+  const h = e.target.closest('[data-href]'); if (h) { haptic(); openUrl(h.dataset.href); return; }
   const l = e.target.closest('[data-tg]'); if (l) { haptic(); openTg(l.dataset.tg); return; }
   const c = e.target.closest('.copy'); if (c) { const txt = c.previousElementSibling.textContent;
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => c.textContent = 'скопировано ✓').catch(() => c.textContent = 'выделите текст и скопируйте'); }
