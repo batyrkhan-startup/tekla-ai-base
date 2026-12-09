@@ -194,6 +194,7 @@ details p{margin-top:8px;font-size:14.5px;color:var(--muted)}
 .ev.past{opacity:.75}.ev.past .d b{color:var(--muted)}
 .ev .cal{display:flex;gap:8px;margin-top:8px}.ev .cal button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--line);font-size:13px;color:var(--violet2);font-weight:600}
 .ev.hl{border-color:var(--gold)}
+.sec.comm{margin-top:22px}
 .mcal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:16px}
 .mcal .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:700 15px Unbounded,Manrope,sans-serif}
 .mcal .mh button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);font-size:18px;color:var(--violet2)}
@@ -363,6 +364,11 @@ V.events = () => {
 };
 
 V.home = () => `
+  <section class="sec comm">
+    <div class="eyebrow">ИИ-сообщество Алматы</div>
+    <div class="sec-h"><h2>${evSoon().length ? 'ближайшая <em>встреча</em>' : 'встречи <em>сообщества</em>'}</h2><button data-go="events">все встречи</button></div>
+    ${evSoon().length ? evCard(evSoon()[0], 'soon') : '<p class="muted">Бесплатные встречи вживую: разбираем задачи бизнеса и вместе собираем ИИ-агентов. Анонс ближайшей придёт в бота.</p>'}
+  </section>
   <section class="me">
     <img src="me.jpg" alt="Батырхан Сеитханов">
     <h1>Батырхан Сеитханов</h1>
@@ -373,10 +379,6 @@ V.home = () => `
       <div><b>90%</b><span>операционки автоматизировал в своём бизнесе</span></div>
     </div>
   </section>
-  ${evSoon().length ? `<section class="sec">
-    <div class="sec-h"><h2>ближайшая <em>встреча</em></h2><button data-go="events">все встречи</button></div>
-    ${evCard(evSoon()[0])}
-  </section>` : ''}
   <section class="sec">
     <div class="sec-h"><h2>что сейчас <em>болит?</em></h2></div>
     <div class="painpick">
