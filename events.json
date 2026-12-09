@@ -18,6 +18,24 @@
     "bring": "ноутбук или телефон с Claude",
     "seats": 20,
     "rec": "",
+    "title_kk": "ЖИ-таңғы ас: коммерциялық ұсыныс 2 минутта",
+    "place_kk": "Алматы, мекенжайын ботта жіберемін",
+    "about_kk": "Кәсіпкерлерге арналған бетпе-бет кездесу. Нақты мысалдармен ЖИ коммерциялық ұсыныстарды, келісімшарттарды және хат алмасуды қалай өз мойнына алатынын көрсетемін, бірге алғашқы агентті жинаймыз.",
+    "plan_kk": [
+      "бизнес күнделікті жұмысқа қай жерде сағаттап уақыт жоғалтады",
+      "коммерциялық ұсыныс генераторын тікелей жинаймыз",
+      "кофе үстінде сұрақтар мен танысу"
+    ],
+    "bring_kk": "ноутбук немесе Claude орнатылған телефон",
+    "title_en": "AI Breakfast: a sales proposal in 2 minutes",
+    "place_en": "Almaty, I'll send the address in the bot",
+    "about_en": "An in-person meetup for business owners. I'll show on real examples how AI takes over proposals, contracts and client emails, and together we'll build your first agent.",
+    "plan_en": [
+      "where a business loses hours on routine work",
+      "building a proposal generator live",
+      "questions and networking over coffee"
+    ],
+    "bring_en": "a laptop or a phone with Claude",
     "title_zh": "AI 早餐会：2 分钟写好商业报价",
     "place_zh": "阿拉木图，具体地址会通过机器人发送",
     "about_zh": "面向创业者的线下聚会。我会用真实案例演示 AI 如何接手商业报价、合同和客户沟通，并和大家一起搭建第一个智能体。",

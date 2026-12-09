@@ -1,11 +1,9 @@
-// Chinese for the fixed interface text in index.html. Russian stays the source: after a screen renders,
-// applyZh(root) swaps each element whose whole inner HTML is a key in HTML_ZH, then each text node found in TEXT_ZH,
-// then alt / aria-label. Strings built from numbers and dates are switched in index.html itself with L(ru, zh).
-(() => {
-const TEXT_ZH = {
+// Chinese for the fixed interface text in index.html (same keys as i18n.kk.js / i18n.en.js; see applyTr there).
+window.UI_ZH = {
+TEXT: {
   // bottom tabs, header
   'главная': '首页', 'кухня': '厨房', 'агенты': '智能体', 'курс': '课程', 'профиль': '我的',
-  'Батырхан': '巴特尔汗', 'Батырхан Сеитханов': '巴特尔汗·塞伊特哈诺夫', 'Язык / 语言': 'Язык / 语言',
+  'Батырхан': '巴特尔汗', 'Батырхан Сеитханов': '巴特尔汗·塞伊特哈诺夫',
   // tags and buttons used in many places
   'рецепт бесплатно': '免费方案', 'собираем на курсе': '课程中搭建', 'бесплатно': '免费',
   'записаться': '报名', 'подробнее': '详情', 'запись и материалы': '录像和资料', '＋ Google Календарь': '＋ Google 日历',
@@ -112,9 +110,9 @@ const TEXT_ZH = {
   'Скоро анонс новых встреч.': '新活动即将公布。', 'об ИИ-кухне': '关于 AI 厨房',
   'TEKLA AI · ИИ-кухня: рецепты агентов, статьи и заготовки для тех, кто только начинает. Бесплатно, пополняется.': 'TEKLA AI · AI 厨房：为新手准备的智能体方案、文章和模板。免费，持续更新。',
   'задать вопрос': '提问',
-};
+},
 // keys are an element's inner HTML with whitespace collapsed
-const HTML_ZH = {
+HTML: {
   'встречи <em>ИИ-сообщества</em>': '<em>AI 社区</em>活动',
   'ближайшая <em>встреча</em>': '最近一场<em>活动</em>',
   'встречи <em>сообщества</em>': '社区<em>活动</em>',
@@ -145,18 +143,5 @@ const HTML_ZH = {
   '<i>04</i>Команда агентов': '<i>04</i>智能体团队',
   '<i>05</i>Агент на связи 24/7': '<i>05</i>7×24 小时在线的智能体',
   '<i>06</i>Безопасность и польза': '<i>06</i>安全与收益',
+},
 };
-const norm = s => s.replace(/\s+/g, ' ').trim();
-window.applyZh = root => {
-  if (!root) return;
-  for (const el of root.querySelectorAll('*')) {
-    if (!el.isConnected || !el.firstChild || el.tagName === 'PRE') continue;
-    const k = norm(el.innerHTML);
-    if (k.includes('<') && HTML_ZH[k]) el.innerHTML = HTML_ZH[k];
-  }
-  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentNode.closest('pre') ? 2 : 1});
-  for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (k && TEXT_ZH[k]) n.nodeValue = n.nodeValue.replace(k, () => TEXT_ZH[k]); }
-  root.querySelectorAll('[alt],[aria-label]').forEach(el => ['alt', 'aria-label'].forEach(a => { const v = el.getAttribute(a); if (v && TEXT_ZH[v]) el.setAttribute(a, TEXT_ZH[v]); }));
-};
-window.UI_ZH_KEYS = { TEXT_ZH, HTML_ZH };   // for checking coverage
-})();
