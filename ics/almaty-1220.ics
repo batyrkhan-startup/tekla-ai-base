@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//TEKLA AI//meetups//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:almaty-1220@tekla-ai
+DTSTAMP:20261209T094716Z
+DTSTART:20261220T060000Z
+DTEND:20261220T073000Z
+SUMMARY:ИИ-завтрак: КП за 2 минуты
+DESCRIPTION:Живая встреча для предпринимателей. Показываю на реальных примерах\, как ИИ берёт на себя КП\, договоры и переписку\, и вместе собираем первого агента.
+LOCATION:Алматы\, адрес пришлю в боте
+BEGIN:VALARM
+TRIGGER:-PT1H
+ACTION:DISPLAY
+DESCRIPTION:ИИ-завтрак: КП за 2 минуты
+END:VALARM
+END:VEVENT
+END:VCALENDAR

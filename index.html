@@ -192,6 +192,16 @@ details p{margin-top:8px;font-size:14.5px;color:var(--muted)}
 .ev .row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
 .ev .bt{display:flex;gap:8px}.ev .bt .btn{flex:1;padding:12px 10px;font-size:14px}
 .ev.past{opacity:.75}.ev.past .d b{color:var(--muted)}
+.ev .cal{display:flex;gap:8px;margin-top:8px}.ev .cal button{flex:1;padding:9px 6px;border-radius:12px;border:1px solid var(--line);font-size:13px;color:var(--violet2);font-weight:600}
+.ev.hl{border-color:var(--gold)}
+.mcal{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:16px}
+.mcal .mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:700 15px Unbounded,Manrope,sans-serif}
+.mcal .mh button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);font-size:18px;color:var(--violet2)}
+.mcal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.mcal .g span{font-size:11.5px;color:var(--muted);padding-bottom:4px}
+.mcal .g i{font-style:normal;font-size:14px;padding:8px 0;border-radius:10px;color:#cfc8e6}
+.mcal .g i.past{color:#5c5480}.mcal .g i.today{outline:1px solid var(--line)}
+.mcal .g button{font-size:14px;padding:8px 0;border-radius:10px;background:var(--violet);color:#fff;font-weight:700}
 .painpick button{padding:10px 14px;border-radius:14px;background:#120d22;border:1px solid var(--line);font-size:14px;font-weight:600;text-align:left}
 .painpick button:active{border-color:var(--violet)}
 
@@ -254,6 +264,7 @@ nav button.on{color:var(--gold)}
 const CFG = {
   bot: 'tekla_ai_bot',          // bot username without @ (for the waitlist link)
   contact: 'imkdb', // your Telegram username for "написать мне"
+  api: '',            // after the Cloudflare deploy: https://tekla-ai-bot.<name>.workers.dev (events come from the bot)
 };
 
 const tg = window.Telegram && Telegram.WebApp;
@@ -267,7 +278,7 @@ let EV = [];
 const evStart = e => Date.parse(e.date + 'T' + e.time + ':00+05:00');
 const evSoon = () => EV.filter(e => evStart(e) + (e.min || 90) * 6e4 > Date.now()).sort((a, b) => evStart(a) - evStart(b));
 const evPast = () => EV.filter(e => evStart(e) + (e.min || 90) * 6e4 <= Date.now()).sort((a, b) => evStart(b) - evStart(a));
-fetch('events.json', {cache: 'no-cache'}).then(r => r.json()).then(list => { EV = list; if (cur[0] === 'home' || cur[0] === 'events' || cur[0] === 'profile') show(cur[0], cur[1], false); }).catch(() => {});
+fetch(CFG.api ? CFG.api + '/events.json' : 'events.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(list => { EV = list; if (cur[0] === 'home' || cur[0] === 'events' || cur[0] === 'profile') show(cur[0], cur[1], false); }).catch(() => {});
 const store = {
   get: k => { try { return JSON.parse(localStorage.getItem('tk_' + k)) || []; } catch { return []; } },
   set: (k, v) => { try { localStorage.setItem('tk_' + k, JSON.stringify(v)); } catch {} },
@@ -311,16 +322,33 @@ function calUrl(e) {
   const f = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, ''), s = evStart(e);
   return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action: 'TEMPLATE', text: e.title, dates: f(s) + '/' + f(s + (e.min || 90) * 6e4), details: e.about || '', location: e.format === 'online' ? 'онлайн' : e.place});
 }
+const icsUrl = e => CFG.api ? CFG.api + '/ics/' + e.id + '.ics' : new URL('ics/' + e.id + '.ics', location.href).href;
+let calYm = null;
+function monthCal() {
+  const soon = evSoon(), dates = new Set(soon.map(e => e.date)), td = new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
+  calYm = calYm || (soon[0] ? soon[0].date : td).slice(0, 7);
+  const [y, m] = calYm.split('-').map(Number), days = new Date(Date.UTC(y, m, 0)).getUTCDate(), shift = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  const M = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+  let cells = '';
+  for (let i = 0; i < shift; i++) cells += '<i></i>';
+  for (let d = 1; d <= days; d++) { const ds = calYm + '-' + String(d).padStart(2, '0'), ev = soon.find(e => e.date === ds);
+    cells += ev ? `<button data-day="${ev.id}" aria-label="встреча ${d}">${d}</button>` : `<i class="${ds < td ? 'past' : ''}${ds === td ? ' today' : ''}">${d}</i>`; }
+  return `<div class="mcal"><div class="mh"><button data-cal="-1" aria-label="предыдущий месяц">‹</button>${M[m - 1]} ${y}<button data-cal="1" aria-label="следующий месяц">›</button></div>
+    <div class="g">${['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(w => `<span>${w}</span>`).join('')}${cells}</div>
+    ${dates.size ? '' : '<p class="muted" style="font-size:13px;margin-top:10px">В этом месяце встреч пока нет.</p>'}</div>`;
+}
+
 function evCard(e, full) {
   const [y, m, d] = e.date.split('-').map(Number), wd = WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()], past = evStart(e) < Date.now();
-  return `<div class="ev${full === 'soon' ? ' soon' : ''}${past ? ' past' : ''}">
+  return `<div class="ev${full === 'soon' ? ' soon' : ''}${past ? ' past' : ''}" id="ev-${e.id}">
     <div class="hd"><div class="d"><b>${d}</b><span>${MON[m - 1]}</span></div>
       <div><h3>${esc(e.title)}</h3><div class="w">${wd}, ${e.time} · ${e.format === 'online' ? 'онлайн' : esc(e.place.split(',')[0])}</div></div></div>
     ${full ? `<p class="ab">${esc(e.about)}</p>
       ${e.plan && e.plan.length ? `<ul>${e.plan.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
       <div class="row"><span class="tag free">бесплатно</span><span class="tag plain">${e.format === 'online' ? 'онлайн' : 'офлайн'} · ${e.min || 90} мин</span>${e.seats ? `<span class="tag plain">${e.seats} мест</span>` : ''}</div>` : ''}
     ${past ? (e.rec ? `<button class="btn ghost wide" data-href="${esc(e.rec)}">запись и материалы</button>` : '')
-      : `<div class="bt"><button class="btn" data-tg="${CFG.bot}?start=ev_${e.id}">записаться</button>${full ? `<button class="btn ghost" data-href="${esc(calUrl(e))}">в календарь</button>` : `<button class="btn ghost" data-go="events">подробнее</button>`}</div>`}
+      : `<div class="bt"><button class="btn" data-tg="${CFG.bot}?start=ev_${e.id}">записаться</button>${full ? '' : `<button class="btn ghost" data-go="events">подробнее</button>`}</div>
+      ${full ? `<div class="cal"><button data-href="${esc(calUrl(e))}">＋ Google Календарь</button><button data-href="${esc(icsUrl(e))}">＋ Apple / iPhone</button></div>` : ''}`}
   </div>`;
 }
 
@@ -328,7 +356,7 @@ V.events = () => {
   const soon = evSoon(), past = evPast().filter(e => e.rec);
   return `
   <div class="big"><h1>встречи <em>ИИ-сообщества</em></h1><p>Бесплатные встречи вживую и онлайн: разбираем задачи бизнеса и вместе собираем агентов.</p></div>
-  <section class="sec" style="margin-top:20px">${soon.map((e, i) => evCard(e, i ? 'full' : 'soon')).join('') || '<p class="muted">Новых встреч пока нет. Анонс придёт в бота, следите за сообщениями.</p>'}</section>
+  <section class="sec" style="margin-top:20px">${monthCal()}${soon.map((e, i) => evCard(e, i ? 'full' : 'soon')).join('') || '<p class="muted">Новых встреч пока нет. Анонс придёт в бота, следите за сообщениями.</p>'}</section>
   <p class="muted" style="font-size:13.5px">Записаться: нажмите кнопку, и бот подтвердит запись, пришлёт напоминание за день и за час.</p>
   ${past.length ? `<section class="sec"><div class="sec-h"><h2>прошедшие</h2></div>${past.map(e => evCard(e)).join('')}</section>` : ''}
   <button class="btn ghost wide" style="margin-top:22px" data-tg="${CFG.contact}">предложить тему встречи</button>`;
@@ -609,6 +637,9 @@ document.addEventListener('click', e => {
   const d = e.target.closest('[data-dept]'); if (d) { haptic(); dept = d.dataset.dept; show('agents'); return; }
   const f = e.target.closest('[data-filter]'); if (f) { filter = f.dataset.filter; show('materials'); return; }
   const t = e.target.closest('[data-tab]'); if (t) { haptic(); if (t.dataset.tab === 'agents') dept = 'all'; show(t.dataset.tab); return; }
+  const cl = e.target.closest('[data-cal]'); if (cl) { const [y, m] = calYm.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + +cl.dataset.cal, 1));
+    calYm = d.toISOString().slice(0, 7); $('.mcal').outerHTML = monthCal(); return; }
+  const dy = e.target.closest('[data-day]'); if (dy) { haptic(); const c = $('#ev-' + dy.dataset.day); if (c) { document.querySelectorAll('.ev.hl').forEach(x => x.classList.remove('hl')); c.classList.add('hl'); c.scrollIntoView({behavior: 'smooth', block: 'center'}); } return; }
   const ev = e.target.closest('[data-go]'); if (ev) { haptic(); show(ev.dataset.go); return; }
   const h = e.target.closest('[data-href]'); if (h) { haptic(); openUrl(h.dataset.href); return; }
   const l = e.target.closest('[data-tg]'); if (l) { haptic(); openTg(l.dataset.tg); return; }
