@@ -25,6 +25,13 @@ h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;font-weight:700;line-height:1.
 .logo b{color:var(--violet)}
 .logo canvas{width:28px;height:28px;image-rendering:pixelated}
 .ava{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:1.5px solid var(--line)}
+.top-r{display:flex;align-items:center;gap:10px}
+.lang{display:flex;padding:3px;border:1px solid var(--line);border-radius:99px;font:600 12.5px/1 Manrope,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--muted);background:none;cursor:pointer}
+.lang span{padding:6px 9px;border-radius:99px}
+.lang span.on{background:var(--violet);color:#fff}
+/* Chinese: system CJK fonts fill in where Unbounded/Manrope have no glyphs */
+html:lang(zh-CN) body{font-family:Manrope,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+html:lang(zh-CN) h1,html:lang(zh-CN) h2,html:lang(zh-CN) h3{font-family:Unbounded,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;letter-spacing:0}
 
 /* shared blocks */
 .eyebrow{display:flex;align-items:center;gap:10px;color:var(--violet2);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:10px}
@@ -245,7 +252,10 @@ nav button.on{color:var(--gold)}
 <div class="app">
   <header class="top">
     <div class="logo"><canvas id="logoBot" width="7" height="9"></canvas>TEKLA<b>AI</b></div>
-    <img class="ava" src="me.jpg" alt="Батырхан">
+    <div class="top-r">
+      <button class="lang" id="lang" aria-label="Язык / 语言"><span data-l="ru">RU</span><span data-l="zh">中文</span></button>
+      <img class="ava" src="me.jpg" alt="Батырхан">
+    </div>
   </header>
   <main id="view"></main>
 </div>
@@ -260,6 +270,9 @@ nav button.on{color:var(--gold)}
 
 <script src="articles.js"></script>
 <script src="agents.js"></script>
+<script src="articles.zh.js"></script>
+<script src="agents.zh.js"></script>
+<script src="i18n.js"></script>
 <script>
 /* ===== settings: change to your real accounts ===== */
 const CFG = {
@@ -270,16 +283,31 @@ const CFG = {
 
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor('#0d0a18'); tg.setBackgroundColor('#0d0a18'); } catch {} }
-const A = window.ARTICLES, byId = Object.fromEntries(A.map(a => [a.id, a]));
-const CAT = {start: 'начни здесь', basics: 'основы', practice: 'практика', templates: 'заготовки'};
-const G = window.AGENTS, agentById = Object.fromEntries(G.map(a => [a.id, a])), DEPTS = window.DEPTS, LVL = window.LVL;
+/* language: ?lang= from the bot's button, then the saved choice, then Telegram's language. Switching reloads the page. */
+const LANG = (() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'zh' || q === 'ru') { try { localStorage.setItem('tk_lang', q); } catch {} return q; }
+  try { const s = localStorage.getItem('tk_lang'); if (s === 'zh' || s === 'ru') return s; } catch {}
+  const tl = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code;
+  return /^zh/i.test(tl || navigator.language || '') ? 'zh' : 'ru';
+})();
+const ZH = LANG === 'zh', L = (ru, zh) => ZH ? zh : ru;   // L() for strings built from numbers and dates
+document.documentElement.lang = ZH ? 'zh-CN' : 'ru';
+const over = (base, tr) => ZH ? base.map(x => ({...x, ...(tr[x.id] || {})})) : base;
+const A = over(window.ARTICLES, window.ARTICLES_ZH), byId = Object.fromEntries(A.map(a => [a.id, a]));
+const CAT = L({start: 'начни здесь', basics: 'основы', practice: 'практика', templates: 'заготовки'}, {start: '从这里开始', basics: '基础', practice: '实践', templates: '模板'});
+const G = over(window.AGENTS, window.AGENTS_ZH), agentById = Object.fromEntries(G.map(a => [a.id, a]));
+const DEPTS = L(window.DEPTS, window.DEPTS_ZH), LVL = L(window.LVL, window.LVL_ZH);
+if (ZH) window.CATALOG = window.CATALOG_ZH;
+// events: Chinese copies (title_zh, ...) when the organiser filled them in
+const locEv = e => { if (!ZH) return e; const o = {...e}; ['title', 'place', 'about', 'plan', 'bring'].forEach(k => { const v = e[k + '_zh']; if (Array.isArray(v) ? v.length : v) o[k] = v; }); return o; };
 const $ = s => document.querySelector(s), view = $('#view');
 // community meetups from events.json (the bot reads the same file)
 let EV = [];
 const evStart = e => Date.parse(e.date + 'T' + e.time + ':00+05:00');
 const evSoon = () => EV.filter(e => evStart(e) + (e.min || 90) * 6e4 > Date.now()).sort((a, b) => evStart(a) - evStart(b));
 const evPast = () => EV.filter(e => evStart(e) + (e.min || 90) * 6e4 <= Date.now()).sort((a, b) => evStart(b) - evStart(a));
-fetch(CFG.api ? CFG.api + '/events.json' : 'events.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(list => { EV = list; if (cur[0] === 'home' || cur[0] === 'events' || cur[0] === 'profile') show(cur[0], cur[1], false); }).catch(() => {});
+fetch(CFG.api ? CFG.api + '/events.json' : 'events.json?t=' + Date.now(), {cache: 'no-store'}).then(r => r.json()).then(list => { EV = list.map(locEv); if (cur[0] === 'home' || cur[0] === 'events' || cur[0] === 'profile') show(cur[0], cur[1], false); }).catch(() => {});
 const store = {
   get: k => { try { return JSON.parse(localStorage.getItem('tk_' + k)) || []; } catch { return []; } },
   set: (k, v) => { try { localStorage.setItem('tk_' + k, JSON.stringify(v)); } catch {} },
@@ -300,8 +328,8 @@ function item(a, n) {
   const ic = a.cat === 'templates' ? '🧩' : '📄';
   return `<div class="item${isRead(a.id) ? ' read' : ''}" data-open="${a.id}">
     ${n ? `<span class="n">${String(n).padStart(2, '0')}</span>` : `<span class="ic">${ic}</span>`}
-    <span class="tx"><b>${a.title}</b><p>${a.lead}</p><small>${a.cat === 'templates' ? 'заготовка' : 'статья'} · ${a.min} мин${a.new ? ' · <em>новое</em>' : ''}</small></span>
-    <button class="mark${isMark(a.id) ? ' on' : ''}" data-mark="${a.id}" aria-label="В закладки">${isMark(a.id) ? '★' : '☆'}</button>
+    <span class="tx"><b>${a.title}</b><p>${a.lead}</p><small>${a.cat === 'templates' ? L('заготовка', '模板') : L('статья', '文章')} · ${a.min} ${L('мин', '分钟')}${a.new ? ` · <em>${L('новое', '新')}</em>` : ''}</small></span>
+    <button class="mark${isMark(a.id) ? ' on' : ''}" data-mark="${a.id}" aria-label="${L('В закладки', '收藏')}">${isMark(a.id) ? '★' : '☆'}</button>
   </div>`;
 }
 
@@ -317,11 +345,11 @@ function agentCard(a) {
   </button>`;
 }
 
-const MON = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const MON = L(['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'], ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月']);
+const WD = L(['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'], ['周日', '周一', '周二', '周三', '周四', '周五', '周六']);
 function calUrl(e) {
   const f = t => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, ''), s = evStart(e);
-  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action: 'TEMPLATE', text: e.title, dates: f(s) + '/' + f(s + (e.min || 90) * 6e4), details: e.about || '', location: e.format === 'online' ? 'онлайн' : e.place});
+  return 'https://calendar.google.com/calendar/render?' + new URLSearchParams({action: 'TEMPLATE', text: e.title, dates: f(s) + '/' + f(s + (e.min || 90) * 6e4), details: e.about || '', location: e.format === 'online' ? L('онлайн', '线上') : e.place});
 }
 const icsUrl = e => CFG.api ? CFG.api + '/ics/' + e.id + '.ics' : new URL('ics/' + e.id + '.ics', location.href).href;
 let calYm = null;
@@ -333,20 +361,20 @@ function monthCal() {
   let cells = '';
   for (let i = 0; i < shift; i++) cells += '<i></i>';
   for (let d = 1; d <= days; d++) { const ds = calYm + '-' + String(d).padStart(2, '0'), ev = soon.find(e => e.date === ds);
-    cells += ev ? `<button data-day="${ev.id}" aria-label="встреча ${d}">${d}</button>` : `<i class="${ds < td ? 'past' : ''}${ds === td ? ' today' : ''}">${d}</i>`; }
-  return `<div class="mcal"><div class="mh"><button data-cal="-1" aria-label="предыдущий месяц">‹</button>${M[m - 1]} ${y}<button data-cal="1" aria-label="следующий месяц">›</button></div>
-    <div class="g">${['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map(w => `<span>${w}</span>`).join('')}${cells}</div>
-    ${dates.size ? '' : '<p class="muted" style="font-size:13px;margin-top:10px">В этом месяце встреч пока нет.</p>'}</div>`;
+    cells += ev ? `<button data-day="${ev.id}" aria-label="${L('встреча', '活动')} ${d}">${d}</button>` : `<i class="${ds < td ? 'past' : ''}${ds === td ? ' today' : ''}">${d}</i>`; }
+  return `<div class="mcal"><div class="mh"><button data-cal="-1" aria-label="${L('предыдущий месяц', '上个月')}">‹</button>${L(M[m - 1] + ' ' + y, y + '年' + m + '月')}<button data-cal="1" aria-label="${L('следующий месяц', '下个月')}">›</button></div>
+    <div class="g">${L(['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'], ['一', '二', '三', '四', '五', '六', '日']).map(w => `<span>${w}</span>`).join('')}${cells}</div>
+    ${dates.size ? '' : `<p class="muted" style="font-size:13px;margin-top:10px">${L('В этом месяце встреч пока нет.', '这个月暂时没有活动。')}</p>`}</div>`;
 }
 
 function evCard(e, full) {
   const [y, m, d] = e.date.split('-').map(Number), wd = WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()], past = evStart(e) < Date.now();
   return `<div class="ev${full === 'soon' ? ' soon' : ''}${past ? ' past' : ''}" id="ev-${e.id}">
     <div class="hd"><div class="d"><b>${d}</b><span>${MON[m - 1]}</span></div>
-      <div><h3>${esc(e.title)}</h3><div class="w">${wd}, ${e.time} · ${e.format === 'online' ? 'онлайн' : esc(e.place.split(',')[0])}</div></div></div>
+      <div><h3>${esc(e.title)}</h3><div class="w">${wd}${L(',', '')} ${e.time} · ${e.format === 'online' ? L('онлайн', '线上') : esc(e.place.split(/[,，]/)[0])}</div></div></div>
     ${full ? `<p class="ab">${esc(e.about)}</p>
       ${e.plan && e.plan.length ? `<ul>${e.plan.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
-      <div class="row"><span class="tag free">бесплатно</span><span class="tag plain">${e.format === 'online' ? 'онлайн' : 'офлайн'} · ${e.min || 90} мин</span>${e.seats ? `<span class="tag plain">${e.seats} мест</span>` : ''}</div>` : ''}
+      <div class="row"><span class="tag free">бесплатно</span><span class="tag plain">${e.format === 'online' ? L('онлайн', '线上') : L('офлайн', '线下')} · ${e.min || 90} ${L('мин', '分钟')}</span>${e.seats ? `<span class="tag plain">${L(e.seats + ' мест', e.seats + ' 个名额')}</span>` : ''}</div>` : ''}
     ${past ? (e.rec ? `<button class="btn ghost wide" data-href="${esc(e.rec)}">запись и материалы</button>` : '')
       : `<div class="bt"><button class="btn" data-tg="${CFG.bot}?start=ev_${e.id}">записаться</button>${full ? '' : `<button class="btn ghost" data-go="events">подробнее</button>`}</div>
       ${full ? `<div class="cal"><button data-href="${esc(calUrl(e))}">＋ Google Календарь</button><button data-href="${esc(icsUrl(e))}">＋ Apple / iPhone</button></div>` : ''}`}
@@ -391,7 +419,8 @@ V.home = () => `
     </div>
   </section>
   <div class="free">
-    <p>Добро пожаловать на <b>ИИ-кухню</b>: ${G.filter(a => a.recipe).length} бесплатных агентов с готовыми рецептами, ${A.length} коротких статей и заготовки.</p>
+    <p>${L(`Добро пожаловать на <b>ИИ-кухню</b>: ${G.filter(a => a.recipe).length} бесплатных агентов с готовыми рецептами, ${A.length} коротких статей и заготовки.`,
+      `欢迎来到 <b>AI 厨房</b>：${G.filter(a => a.recipe).length} 个附带现成方案的免费智能体、${A.length} 篇短文和模板。`)}</p>
     <button class="btn wide" data-tab="agents">открыть меню агентов</button>
     <small>без воды и «миллиона за месяц»</small>
   </div>
@@ -420,8 +449,8 @@ V.materials = () => {
   const chip = (k, label) => `<button class="${filter === k ? 'on' : ''}" data-filter="${k}">${label}</button>`;
   return `
   <div class="big"><div class="eyebrow">TEKLA AI</div><h1>ИИ-<em>кухня</em></h1><p>короткие статьи и заготовки: от «что это такое» до первого агента</p></div>
-  <div class="chips">${Object.entries(CAT).map(([k, v]) => chip(k, v)).join('')}${chip('all', 'все')}${chip('marks', '★ ' + marks.length)}</div>
-  <div class="count"><span>${list.length} ${plural(list.length, 'материал', 'материала', 'материалов')}</span><span>в своём темпе</span></div>
+  <div class="chips">${Object.entries(CAT).map(([k, v]) => chip(k, v)).join('')}${chip('all', L('все', '全部'))}${chip('marks', '★ ' + marks.length)}</div>
+  <div class="count"><span>${L(list.length + ' ' + plural(list.length, 'материал', 'материала', 'материалов'), list.length + ' 篇内容')}</span><span>в своём темпе</span></div>
   <div class="list">${list.map(a => item(a)).join('') || '<p class="muted" style="padding:24px 0">Здесь пока пусто. Отмечайте материалы звёздочкой ☆.</p>'}</div>
   <button class="btn ghost wide" style="margin-top:22px" data-tab="agents">меню агентов с рецептами →</button>`;
 };
@@ -432,7 +461,7 @@ V.article = id => {
   return `<article class="art">
     <div class="eyebrow">${CAT[a.cat]}</div>
     <h1>${a.title}</h1>
-    <div class="meta">${a.cat === 'templates' ? 'заготовка' : 'статья'} · ${a.min} мин чтения</div>
+    <div class="meta">${a.cat === 'templates' ? L('заготовка', '模板') : L('статья', '文章')} · ${L(a.min + ' мин чтения', '阅读约 ' + a.min + ' 分钟')}</div>
     ${a.pain ? `<div class="pain"><small>знакомо?</small>${a.pain}</div>` : ''}
     <div class="body">${a.body}</div>
     <div class="art-end">
@@ -447,8 +476,9 @@ V.agents = () => {
   const list = dept === 'all' ? G : dept === 'free' ? G.filter(a => a.recipe) : G.filter(a => a.dept === dept);
   const chip = (k, label) => `<button class="${dept === k ? 'on' : ''}" data-dept="${k}">${label}</button>`;
   return `
-  <div class="big"><div class="eyebrow">ИИ-кухня</div><h1>меню <em>агентов</em></h1><p>Найдите свою боль. ${G.filter(a => a.recipe).length} ${plural(G.filter(a => a.recipe).length, 'агент собирается', 'агента собираются', 'агентов собираются')} по рецепту прямо сегодня, остальные разбираем на курсе.</p></div>
-  <div class="chips">${chip('all', 'все')}${chip('free', 'с рецептом')}${Object.entries(DEPTS).map(([k, v]) => chip(k, v)).join('')}</div>
+  <div class="big"><div class="eyebrow">ИИ-кухня</div><h1>меню <em>агентов</em></h1><p>${L(`Найдите свою боль. ${G.filter(a => a.recipe).length} ${plural(G.filter(a => a.recipe).length, 'агент собирается', 'агента собираются', 'агентов собираются')} по рецепту прямо сегодня, остальные разбираем на курсе.`,
+    `找到你的痛点。其中 ${G.filter(a => a.recipe).length} 个智能体今天就能按方案搭好，其余的在课程中讲解。`)}</p></div>
+  <div class="chips">${chip('all', L('все', '全部'))}${chip('free', L('с рецептом', '有方案'))}${Object.entries(DEPTS).map(([k, v]) => chip(k, v)).join('')}</div>
   <div style="margin-top:6px">${list.map(agentCard).join('')}</div>
   <div class="next">
     <h2>рецепты дают <em>первый результат</em></h2>
@@ -474,7 +504,7 @@ V.agent = id => {
     <div class="art-end">
       ${a.recipe
         ? `<div class="up"><h3>важно: это <em style="font-style:normal;color:var(--gold)">универсальный</em> агент</h3><p>Он не знает ваш бизнес, не подключён к вашим программам и работает, только пока вы с ним в чате. Для первого результата этого хватает. Но его можно сделать намного сильнее:</p><div class="vs"><div class="hd"><span>сейчас</span><span>после настройки</span></div>${a.upgrade.map(([x, y]) => `<div><span>${x}</span><span>${y}</span></div>`).join('')}</div><button class="btn wide" data-tab="course">как настроить под свою задачу</button></div>`
-        : `<div class="next" style="margin-top:6px"><h2>этого агента <em>собираем на курсе</em></h2><p>Уровень «${l.name}»: ${l.how}. Пошагово, с готовым шаблоном, под ваш бизнес.</p><button class="btn" data-tab="course">программа курса</button><button class="btn ghost" style="margin-top:10px" data-tg="${CFG.contact}">спросить про своего агента</button></div>`}
+        : `<div class="next" style="margin-top:6px"><h2>этого агента <em>собираем на курсе</em></h2><p>${L(`Уровень «${l.name}»: ${l.how}. Пошагово, с готовым шаблоном, под ваш бизнес.`, `难度“${l.name}”：${l.how}。手把手教学，附带现成模板，按你的业务定制。`)}</p><button class="btn" data-tab="course">программа курса</button><button class="btn ghost" style="margin-top:10px" data-tg="${CFG.contact}">спросить про своего агента</button></div>`}
     </div>
   </article>`;
 };
@@ -593,8 +623,8 @@ V.profile = () => {
   const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user, read = store.get('read').filter(id => byId[id]), marks = store.get('marks').filter(id => byId[id]);
   const pct = Math.round(read.length / A.length * 100);
   return `
-  <div class="big"><h1>привет${u && u.first_name ? ', ' + esc(u.first_name) : ''} 👋</h1><p>ваш прогресс на ИИ-кухне</p></div>
-  <div class="prog"><b>${read.length} из ${A.length}</b> <span class="muted">статей прочитано</span><div class="bar"><i style="width:${pct}%"></i></div><small class="muted">${pct === 100 ? 'всё прочитано, время собрать первого агента' : 'читайте в своём темпе, прогресс сохраняется'}</small></div>
+  <div class="big"><h1>${L('привет', '你好')}${u && u.first_name ? L(', ', '，') + esc(u.first_name) : ''} 👋</h1><p>ваш прогресс на ИИ-кухне</p></div>
+  <div class="prog"><b>${L(read.length + ' из ' + A.length, read.length + ' / ' + A.length)}</b> <span class="muted">статей прочитано</span><div class="bar"><i style="width:${pct}%"></i></div><small class="muted">${pct === 100 ? 'всё прочитано, время собрать первого агента' : 'читайте в своём темпе, прогресс сохраняется'}</small></div>
   <section class="sec">
     <div class="sec-h"><h2>закладки</h2></div>
     <div class="list">${marks.map(id => item(byId[id])).join('') || '<p class="muted">Отмечайте материалы звёздочкой ☆, и они появятся здесь.</p>'}</div>
@@ -620,6 +650,7 @@ function show(name, arg, push = true) {
   if (SUB[name]) { if (push) stack.push(cur); } else { tab = name; stack = []; }
   cur = [name, arg];
   view.innerHTML = `<div class="view">${V[name](arg)}</div>`;
+  if (ZH) window.applyZh(view);
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   if (tg) SUB[name] ? tg.BackButton.show() : tg.BackButton.hide();
   scrollTo(0, 0);
@@ -646,10 +677,10 @@ document.addEventListener('click', e => {
   const h = e.target.closest('[data-href]'); if (h) { haptic(); openUrl(h.dataset.href); return; }
   const l = e.target.closest('[data-tg]'); if (l) { haptic(); openTg(l.dataset.tg); return; }
   const c = e.target.closest('.copy'); if (c) { const txt = c.previousElementSibling.textContent;
-    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => c.textContent = 'скопировано ✓').catch(() => c.textContent = 'выделите текст и скопируйте'); }
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => c.textContent = L('скопировано ✓', '已复制 ✓')).catch(() => c.textContent = L('выделите текст и скопируйте', '请选中文字后复制')); }
 });
 // copy buttons under templates
-new MutationObserver(() => document.querySelectorAll('.art pre').forEach(p => { if (!p.nextElementSibling || !p.nextElementSibling.classList.contains('copy')) p.insertAdjacentHTML('afterend', '<button class="btn ghost copy">скопировать</button>'); }))
+new MutationObserver(() => document.querySelectorAll('.art pre').forEach(p => { if (!p.nextElementSibling || !p.nextElementSibling.classList.contains('copy')) p.insertAdjacentHTML('afterend', `<button class="btn ghost copy">${L('скопировать', '复制')}</button>`); }))
   .observe(view, {childList: true});
 
 // course demo: agents light up one after another
@@ -657,12 +688,18 @@ let demoT;
 function runDemo() {
   clearTimeout(demoT);
   const bots = [...document.querySelectorAll('.bots div')], tx = $('#demoTx'), cols = ['#7ad7ff', '#6fd08c', '#ff7ac6', '#c9a7ff'];
-  const lines = ['квалификатор: клиент «горячий», бюджет есть', 'генератор КП: предложение готово за 2 минуты', 'дожим: клиент молчит 2 дня, текст напоминания готов', 'отчёт: 14 лидов за неделю, теряем на этапе КП'];
+  const lines = L(['квалификатор: клиент «горячий», бюджет есть', 'генератор КП: предложение готово за 2 минуты', 'дожим: клиент молчит 2 дня, текст напоминания готов', 'отчёт: 14 лидов за неделю, теряем на этапе КП'],
+    ['资格判断：客户意向强烈，有预算', '报价生成器：2 分钟内报价就绪', '跟进：客户 2 天没回复，提醒文字已备好', '报告：本周 14 条线索，流失在报价环节']);
   bots.forEach((b, i) => drawBot(b.querySelector('canvas'), cols[i]));
   let i = 0;
-  const step = () => { if (!tx.isConnected) return; bots.forEach((b, j) => b.classList.toggle('on', j <= i % 5 && i % 5 < 4)); tx.textContent = i % 5 < 4 ? lines[i % 5] : 'менеджер проверяет и закрывает сделку'; i++; demoT = setTimeout(step, 1600); };
+  const step = () => { if (!tx.isConnected) return; bots.forEach((b, j) => b.classList.toggle('on', j <= i % 5 && i % 5 < 4)); tx.textContent = i % 5 < 4 ? lines[i % 5] : L('менеджер проверяет и закрывает сделку', '经理审核并完成交易'); i++; demoT = setTimeout(step, 1600); };
   step();
 }
+
+// language switch: remember the choice and reload with it, so every list and article rebuilds in that language
+document.querySelectorAll('#lang span').forEach(s => s.classList.toggle('on', s.dataset.l === LANG));
+$('#lang').onclick = () => { haptic(); const u = new URL(location.href); u.searchParams.set('lang', ZH ? 'ru' : 'zh'); location.replace(u.href); };
+if (ZH) { window.applyZh(document.querySelector('nav')); window.applyZh(document.querySelector('header')); document.title = 'TEKLA AI · AI 厨房'; }
 
 show('home');
 </script>
