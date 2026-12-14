@@ -299,7 +299,7 @@ if (window.TK_LANG !== 'ru') for (const n of ['articles', 'agents', 'i18n']) doc
 const CFG = {
   bot: 'tekla_ai_bot',          // bot username without @ (for the waitlist link)
   contact: 'lmkdb', // your Telegram username for "написать мне"
-  api: '',            // after the Cloudflare deploy: https://tekla-ai-bot.<name>.workers.dev (events come from the bot)
+  api: 'https://tekla-ai-bot.tekla-bot.workers.dev',  // events come from the bot on Cloudflare
 };
 
 const tg = window.Telegram && Telegram.WebApp;
