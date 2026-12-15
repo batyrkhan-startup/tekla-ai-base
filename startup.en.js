@@ -1,4 +1,4 @@
-// English texts of the "Launch a product" notes in startup.js, by id.
+// English texts of the "Startup library" notes in startup.js, by id.
 Object.assign(window.ARTICLES_EN = window.ARTICLES_EN || {}, {
 'st-traction': {
   title: 'Traction map',

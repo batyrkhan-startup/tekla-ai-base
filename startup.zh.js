@@ -1,4 +1,4 @@
-// Chinese texts of the "产品启动" notes in startup.js, by id.
+// Chinese texts of the "创业资料库" notes in startup.js, by id.
 Object.assign(window.ARTICLES_ZH = window.ARTICLES_ZH || {}, {
 'st-traction': {
   title: '牵引力地图',

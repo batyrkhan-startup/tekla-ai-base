@@ -327,8 +327,8 @@ const L = (ru, zh, kk, en) => ({zh, kk, en})[LANG] ?? ru;
 document.documentElement.lang = ZH ? 'zh-CN' : LANG;
 const over = (base, tr) => TR && tr ? base.map(x => ({...x, ...(tr[x.id] || {})})) : base;
 const A = over(window.ARTICLES, window['ARTICLES_' + UP]), byId = Object.fromEntries(A.map(a => [a.id, a]));
-const CAT = L({start: 'начни здесь', basics: 'основы', practice: 'практика', templates: 'заготовки', startup: 'запуск продукта'}, {start: '从这里开始', basics: '基础', practice: '实践', templates: '模板', startup: '产品启动'},
-  {start: 'осыдан бастаңыз', basics: 'негіздер', practice: 'тәжірибе', templates: 'дайындамалар', startup: 'өнімді іске қосу'}, {start: 'start here', basics: 'basics', practice: 'practice', templates: 'templates', startup: 'launch a product'});
+const CAT = L({start: 'начни здесь', basics: 'основы', practice: 'практика', templates: 'заготовки', startup: 'база стартап-материалов'}, {start: '从这里开始', basics: '基础', practice: '实践', templates: '模板', startup: '创业资料库'},
+  {start: 'осыдан бастаңыз', basics: 'негіздер', practice: 'тәжірибе', templates: 'дайындамалар', startup: 'стартап материалдар базасы'}, {start: 'start here', basics: 'basics', practice: 'practice', templates: 'templates', startup: 'startup library'});
 const G = over(window.AGENTS, window['AGENTS_' + UP]), agentById = Object.fromEntries(G.map(a => [a.id, a]));
 const DEPTS = (TR && window['DEPTS_' + UP]) || window.DEPTS, LVL = (TR && window['LVL_' + UP]) || window.LVL;
 if (TR && window['CATALOG_' + UP]) window.CATALOG = window['CATALOG_' + UP];
@@ -471,7 +471,7 @@ V.home = () => `
     <div class="list">${A.filter(a => a.cat === 'start').map((a, i) => item(a, i + 1)).join('')}</div>
   </section>
   <section class="sec">
-    <div class="sec-h"><h2>${L('запуск <em>продукта</em>', '产品<em>启动</em>', 'өнімді <em>іске қосу</em>', 'launch a <em>product</em>')}</h2><button data-filter="startup">${L('все шаги', '全部步骤', 'барлық қадам', 'all steps')}</button></div>
+    <div class="sec-h"><h2>${L('база <em>стартап-материалов</em>', '创业<em>资料库</em>', 'стартап <em>материалдар базасы</em>', 'startup <em>library</em>')}</h2><button data-filter="startup">${L('все шаги', '全部步骤', 'барлық қадам', 'all steps')}</button></div>
     <div class="list">${A.filter(a => a.cat === 'startup').slice(0, 3).map((a, i) => item(a, i + 1)).join('')}</div>
   </section>
   <section class="sec tiles">
