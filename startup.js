@@ -18,7 +18,7 @@ window.ARTICLES.push(
 },
 {
   id: 'st-custdev', cat: 'startup', min: 2,
-  title: 'Как говорить с клиентом',
+  title: 'Customer Development: как говорить с клиентом',
   lead: 'Интервью — чтобы узнать правду о проблеме, а не продать.',
   body: `
 <ul>
@@ -28,7 +28,7 @@ window.ARTICLES.push(
 <li>10 интервью дают больше, чем месяц размышлений.</li>
 </ul>
 <div class="note"><b>Сделай:</b> проведи 3 интервью на этой неделе.</div>
-<p><button class="btn ghost" data-dl="interview-script">скачать сценарий интервью ↓</button></p>`
+<p><button class="btn ghost" data-dl="customer-development">скачать сценарий Customer Development ↓</button></p>`
 },
 {
   id: 'st-unit', cat: 'startup', min: 2,

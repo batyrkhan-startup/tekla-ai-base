@@ -15,7 +15,7 @@ Object.assign(window.ARTICLES_ZH = window.ARTICLES_ZH || {}, {
 <p><button class="btn ghost" data-dl="traction-map">下载牵引力地图 ↓</button></p>`
 },
 'st-custdev': {
-  title: '如何和客户聊',
+  title: '客户开发（Customer Development）：如何和客户聊',
   lead: '访谈是为了了解问题的真相，而不是为了推销。',
   body: `
 <ul>
@@ -25,7 +25,7 @@ Object.assign(window.ARTICLES_ZH = window.ARTICLES_ZH || {}, {
 <li>10 次访谈胜过一个月的空想。</li>
 </ul>
 <div class="note"><b>行动：</b>本周做 3 次访谈。</div>
-<p><button class="btn ghost" data-dl="interview-script">下载访谈提纲 ↓</button></p>`
+<p><button class="btn ghost" data-dl="customer-development">下载 Customer Development 访谈提纲 ↓</button></p>`
 },
 'st-unit': {
   title: '单位经济模型',

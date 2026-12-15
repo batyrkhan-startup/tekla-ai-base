@@ -15,7 +15,7 @@ Object.assign(window.ARTICLES_EN = window.ARTICLES_EN || {}, {
 <p><button class="btn ghost" data-dl="traction-map">download the traction map ↓</button></p>`
 },
 'st-custdev': {
-  title: 'How to talk to a customer',
+  title: 'Customer Development: how to talk to a customer',
   lead: 'An interview is for learning the truth about the problem, not for selling.',
   body: `
 <ul>
@@ -25,7 +25,7 @@ Object.assign(window.ARTICLES_EN = window.ARTICLES_EN || {}, {
 <li>10 interviews teach you more than a month of thinking.</li>
 </ul>
 <div class="note"><b>Do it:</b> hold 3 interviews this week.</div>
-<p><button class="btn ghost" data-dl="interview-script">download the interview script ↓</button></p>`
+<p><button class="btn ghost" data-dl="customer-development">download the Customer Development script ↓</button></p>`
 },
 'st-unit': {
   title: 'Unit economics',

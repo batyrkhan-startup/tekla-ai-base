@@ -15,7 +15,7 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <p><button class="btn ghost" data-dl="traction-map">трекшен-картаны жүктеу ↓</button></p>`
 },
 'st-custdev': {
-  title: 'Клиентпен қалай сөйлесу керек',
+  title: 'Customer Development: клиентпен қалай сөйлесу керек',
   lead: 'Сұхбат сату үшін емес, мәселе туралы шындықты білу үшін керек.',
   body: `
 <ul>
@@ -25,7 +25,7 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li>10 сұхбат бір ай ойланғаннан көп береді.</li>
 </ul>
 <div class="note"><b>Орында:</b> осы аптада 3 сұхбат өткіз.</div>
-<p><button class="btn ghost" data-dl="interview-script">сұхбат сценарийін жүктеу ↓</button></p>`
+<p><button class="btn ghost" data-dl="customer-development">Customer Development сценарийін жүктеу ↓</button></p>`
 },
 'st-unit': {
   title: 'Юнит-экономика',
