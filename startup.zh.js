@@ -11,6 +11,7 @@ Object.assign(window.ARTICLES_ZH = window.ARTICLES_ZH || {}, {
 <li>失败也是结果：划掉一个无效渠道，就省下了一个月。</li>
 </ul>
 <div class="note"><b>行动：</b>写下本周的一个假设，以及用来判断它是否成立的数字。</div>
+<p><button class="btn" data-url="https://docs.google.com/spreadsheets/d/1MyVMcrEPZuWErUav-pYxgIErEsjpuavZFnzCrReSwV4/copy">复制到 Google 表格 ↗</button></p>
 <p><button class="btn ghost" data-dl="traction-map">下载牵引力地图 ↓</button></p>`
 },
 'st-custdev': {

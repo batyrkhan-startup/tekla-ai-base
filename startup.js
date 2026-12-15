@@ -13,6 +13,7 @@ window.ARTICLES.push(
 <li>Провал — тоже результат: вычеркнул неработающий канал и сэкономил месяц.</li>
 </ul>
 <div class="note"><b>Сделай:</b> запиши одну гипотезу на эту неделю и цифру, по которой поймёшь, что она сработала.</div>
+<p><button class="btn" data-url="https://docs.google.com/spreadsheets/d/1MyVMcrEPZuWErUav-pYxgIErEsjpuavZFnzCrReSwV4/copy">копия в Google Таблицах ↗</button></p>
 <p><button class="btn ghost" data-dl="traction-map">скачать трекшен-карту ↓</button></p>`
 },
 {

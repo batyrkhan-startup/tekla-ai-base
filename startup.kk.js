@@ -11,6 +11,7 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li>Сәтсіздік те — нәтиже: жұмыс істемейтін арнаны сызып тастап, бір ай үнемдедің.</li>
 </ul>
 <div class="note"><b>Орында:</b> осы аптаға бір гипотеза және оның іске асқанын көрсететін санды жаз.</div>
+<p><button class="btn" data-url="https://docs.google.com/spreadsheets/d/1MyVMcrEPZuWErUav-pYxgIErEsjpuavZFnzCrReSwV4/copy">Google Кестеге көшіру ↗</button></p>
 <p><button class="btn ghost" data-dl="traction-map">трекшен-картаны жүктеу ↓</button></p>`
 },
 'st-custdev': {

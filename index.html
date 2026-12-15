@@ -711,6 +711,8 @@ document.addEventListener('click', e => {
     i < 0 ? marks.push(id) : marks.splice(i, 1); store.set('marks', marks); haptic();
     m.classList.toggle('on', i < 0); m.textContent = i < 0 ? '★' : '☆';
     if (tab === 'materials' && filter === 'marks' && !document.querySelector('.art')) show('materials'); return; }
+  const lk = e.target.closest('[data-url]');
+  if (lk) { haptic(); tg && tg.openLink ? tg.openLink(lk.dataset.url) : open(lk.dataset.url, '_blank'); return; }
   const dl = e.target.closest('[data-dl]');
   if (dl) { haptic(); const nm = dl.dataset.dl, ext = nm === 'pitch-deck' ? 'pptx' : 'xlsx', fn = nm + '-' + (LANG === 'en' || LANG === 'zh' ? 'en' : 'ru') + '.' + ext,
       url = new URL('tpl/' + fn, location.href).href;

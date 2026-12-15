@@ -11,6 +11,7 @@ Object.assign(window.ARTICLES_EN = window.ARTICLES_EN || {}, {
 <li>A failure is a result too: you crossed out a channel that doesn't work and saved a month.</li>
 </ul>
 <div class="note"><b>Do it:</b> write down one hypothesis for this week and the number that will tell you it worked.</div>
+<p><button class="btn" data-url="https://docs.google.com/spreadsheets/d/1MyVMcrEPZuWErUav-pYxgIErEsjpuavZFnzCrReSwV4/copy">copy to Google Sheets ↗</button></p>
 <p><button class="btn ghost" data-dl="traction-map">download the traction map ↓</button></p>`
 },
 'st-custdev': {
