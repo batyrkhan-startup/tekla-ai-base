@@ -279,6 +279,7 @@ nav button.on{color:var(--gold)}
 </div></nav>
 
 <script src="articles.js"></script>
+<script src="startup.js"></script>
 <script src="agents.js"></script>
 <script>
 /* language: ?lang= from the bot's button, then the saved choice, then Telegram's language. Switching reloads the page.
@@ -292,7 +293,7 @@ window.TK_LANG = (() => {
   return c.startsWith('zh') ? 'zh' : c.startsWith('kk') ? 'kk' : 'ru';
 })();
 // the translated texts of the chosen language only (Russian is built in)
-if (window.TK_LANG !== 'ru') for (const n of ['articles', 'agents', 'i18n']) document.write('<script src="' + n + '.' + window.TK_LANG + '.js"><\/script>');
+if (window.TK_LANG !== 'ru') for (const n of ['articles', 'startup', 'agents', 'i18n']) document.write('<script src="' + n + '.' + window.TK_LANG + '.js"><\/script>');
 </script>
 <script>
 /* ===== settings: change to your real accounts ===== */
@@ -326,8 +327,8 @@ const L = (ru, zh, kk, en) => ({zh, kk, en})[LANG] ?? ru;
 document.documentElement.lang = ZH ? 'zh-CN' : LANG;
 const over = (base, tr) => TR && tr ? base.map(x => ({...x, ...(tr[x.id] || {})})) : base;
 const A = over(window.ARTICLES, window['ARTICLES_' + UP]), byId = Object.fromEntries(A.map(a => [a.id, a]));
-const CAT = L({start: 'начни здесь', basics: 'основы', practice: 'практика', templates: 'заготовки'}, {start: '从这里开始', basics: '基础', practice: '实践', templates: '模板'},
-  {start: 'осыдан бастаңыз', basics: 'негіздер', practice: 'тәжірибе', templates: 'дайындамалар'}, {start: 'start here', basics: 'basics', practice: 'practice', templates: 'templates'});
+const CAT = L({start: 'начни здесь', basics: 'основы', practice: 'практика', templates: 'заготовки', startup: 'запуск продукта'}, {start: '从这里开始', basics: '基础', practice: '实践', templates: '模板', startup: '产品启动'},
+  {start: 'осыдан бастаңыз', basics: 'негіздер', practice: 'тәжірибе', templates: 'дайындамалар', startup: 'өнімді іске қосу'}, {start: 'start here', basics: 'basics', practice: 'practice', templates: 'templates', startup: 'launch a product'});
 const G = over(window.AGENTS, window['AGENTS_' + UP]), agentById = Object.fromEntries(G.map(a => [a.id, a]));
 const DEPTS = (TR && window['DEPTS_' + UP]) || window.DEPTS, LVL = (TR && window['LVL_' + UP]) || window.LVL;
 if (TR && window['CATALOG_' + UP]) window.CATALOG = window['CATALOG_' + UP];
@@ -357,7 +358,7 @@ drawBot($('#logoBot'), '#a26bff');
 /* ---------- pieces ---------- */
 const isMark = id => store.get('marks').includes(id), isRead = id => store.get('read').includes(id);
 function item(a, n) {
-  const ic = a.cat === 'templates' ? '🧩' : '📄';
+  const ic = a.cat === 'templates' ? '🧩' : a.cat === 'startup' ? '🚀' : '📄';
   return `<div class="item${isRead(a.id) ? ' read' : ''}" data-open="${a.id}">
     ${n ? `<span class="n">${String(n).padStart(2, '0')}</span>` : `<span class="ic">${ic}</span>`}
     <span class="tx"><b>${a.title}</b><p>${a.lead}</p><small>${a.cat === 'templates' ? L('заготовка', '模板', 'дайындама', 'template') : L('статья', '文章', 'мақала', 'article')} · ${a.min} ${L('мин', '分钟', 'мин', 'min')}${a.new ? ` · <em>${L('новое', '新', 'жаңа', 'new')}</em>` : ''}</small></span>
@@ -469,6 +470,10 @@ V.home = () => `
     <div class="sec-h"><h2>начните <em>отсюда</em></h2></div>
     <div class="list">${A.filter(a => a.cat === 'start').map((a, i) => item(a, i + 1)).join('')}</div>
   </section>
+  <section class="sec">
+    <div class="sec-h"><h2>${L('запуск <em>продукта</em>', '产品<em>启动</em>', 'өнімді <em>іске қосу</em>', 'launch a <em>product</em>')}</h2><button data-filter="startup">${L('все шаги', '全部步骤', 'барлық қадам', 'all steps')}</button></div>
+    <div class="list">${A.filter(a => a.cat === 'startup').slice(0, 3).map((a, i) => item(a, i + 1)).join('')}</div>
+  </section>
   <section class="sec tiles">
     <button class="tile" data-filter="basics"><i>◇</i><div><b>основы</b><span>агенты, инструменты, команды</span></div></button>
     <button class="tile" data-filter="templates"><i>⧉</i><div><b>заготовки</b><span>инструкция и чек-лист запуска</span></div></button>
@@ -487,6 +492,7 @@ V.materials = () => {
   return `
   <div class="big"><div class="eyebrow">TEKLA AI</div><h1>ИИ-<em>кухня</em></h1><p>короткие статьи и заготовки: от «что это такое» до первого агента</p></div>
   <div class="chips">${Object.entries(CAT).map(([k, v]) => chip(k, v)).join('')}${chip('all', L('все', '全部', 'барлығы', 'all'))}${chip('marks', '★ ' + marks.length)}</div>
+  ${filter === 'startup' ? `<p class="muted" style="font-size:13px;margin:4px 0 10px">${L('11 коротких шагов для запуска стартапа: от первой гипотезы до питча. Своими словами, по мотивам материалов Алексея Черняка (Product University).', '启动创业项目的 11 个简短步骤：从第一个假设到路演。根据 Alexey Chernyak（Product University）的材料用我们自己的话整理。', 'Стартапты іске қосудың 11 қысқа қадамы: алғашқы гипотезадан питчке дейін. Алексей Черняктың (Product University) материалдары негізінде өз сөзімізбен.', '11 short steps to launch a startup, from the first hypothesis to the pitch. In our own words, after materials by Alexey Chernyak (Product University).')}</p>` : ''}
   <div class="count"><span>${L(list.length + ' ' + plural(list.length, 'материал', 'материала', 'материалов'), list.length + ' 篇内容', list.length + ' материал', list.length + (list.length === 1 ? ' item' : ' items'))}</span><span>в своём темпе</span></div>
   <div class="list">${list.map(a => item(a)).join('') || '<p class="muted" style="padding:24px 0">Здесь пока пусто. Отмечайте материалы звёздочкой ☆.</p>'}</div>
   <button class="btn ghost wide" style="margin-top:22px" data-tab="agents">меню агентов с рецептами →</button>`;
@@ -500,7 +506,7 @@ V.article = id => {
     <h1>${a.title}</h1>
     <div class="meta">${a.cat === 'templates' ? L('заготовка', '模板', 'дайындама', 'template') : L('статья', '文章', 'мақала', 'article')} · ${L(a.min + ' мин чтения', '阅读约 ' + a.min + ' 分钟', a.min + ' мин оқу', a.min + ' min read')}</div>
     ${a.pain ? `<div class="pain"><small>знакомо?</small>${a.pain}</div>` : ''}
-    <div class="body">${a.body}</div>
+    <div class="body">${a.cat === 'startup' ? `<p><b>${a.lead}</b></p>` : ''}${a.body}</div>
     <div class="art-end">
       ${ag ? `<div class="muted" style="font-size:13px">агент по теме</div>${agentCard(ag)}` : ''}
       ${nx ? `<div class="muted" style="font-size:13px">следующая статья</div>${item(nx)}` : ''}
@@ -705,6 +711,11 @@ document.addEventListener('click', e => {
     i < 0 ? marks.push(id) : marks.splice(i, 1); store.set('marks', marks); haptic();
     m.classList.toggle('on', i < 0); m.textContent = i < 0 ? '★' : '☆';
     if (tab === 'materials' && filter === 'marks' && !document.querySelector('.art')) show('materials'); return; }
+  const dl = e.target.closest('[data-dl]');
+  if (dl) { haptic(); const nm = dl.dataset.dl, ext = nm === 'pitch-deck' ? 'pptx' : 'xlsx', fn = nm + '-' + (LANG === 'en' || LANG === 'zh' ? 'en' : 'ru') + '.' + ext,
+      url = new URL('tpl/' + fn, location.href).href;
+    if (tg && tg.downloadFile) { try { tg.downloadFile({url, file_name: fn}); return; } catch {} }
+    tg && tg.openLink ? tg.openLink(url) : (location.href = url); return; }
   const o = e.target.closest('[data-open]'); if (o) { show('article', o.dataset.open); return; }
   const g = e.target.closest('[data-agent]'); if (g) { haptic(); show('agent', g.dataset.agent); return; }
   const d = e.target.closest('[data-dept]'); if (d) { haptic(); dept = d.dataset.dept; show('agents'); return; }
@@ -751,7 +762,8 @@ document.addEventListener('click', e => { if (!e.target.closest('.lw')) setMenu(
 if (TR) { applyTr(document.querySelector('nav')); applyTr(document.querySelector('header'));
   document.title = {kk: 'TEKLA AI · ЖИ-асхана', en: 'TEKLA AI · AI Kitchen', zh: 'TEKLA AI · AI 厨房'}[LANG]; }
 
-show('home');
+// ?go=startup (from the bot's /startup button) opens that section of the kitchen
+{ const go = new URLSearchParams(location.search).get('go'); if (go && CAT[go]) { filter = go; show('materials'); } else show('home'); }
 </script>
 </body>
 </html>
