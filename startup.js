@@ -41,7 +41,7 @@ window.ARTICLES.push(
 <li>Если маржа с одной продажи минусовая, рост только увеличит убыток.</li>
 </ul>
 <div class="note"><b>Сделай:</b> посчитай маржу с одной продажи в тенге.</div>
-<p><button class="btn ghost" data-dl="unit-economics">скачать калькулятор ↓</button></p>`
+<p><button class="btn ghost" data-dl="unit-economics">скачать юнит-анализ и воронки ↓</button></p>`
 },
 {
   id: 'st-fans', cat: 'startup', min: 2,
@@ -53,7 +53,8 @@ window.ARTICLES.push(
 <li>1000 фанатов × 50 000 ₸ в год = 50 млн ₸. Этого хватает, чтобы жить своим делом.</li>
 <li>Люди фанатеют, когда что-то в 3 раза лучше привычного. И когда автор сам горит.</li>
 </ul>
-<div class="note"><b>Сделай:</b> назови одну вещь, в которой ты в 3 раза лучше остальных.</div>`
+<div class="note"><b>Сделай:</b> назови одну вещь, в которой ты в 3 раза лучше остальных.</div>
+<p><button class="btn ghost" data-dl="1000-fans">оригинал Product University ↓</button></p>`
 },
 {
   id: 'st-market', cat: 'startup', min: 2,
@@ -65,7 +66,8 @@ window.ARTICLES.push(
 <li>Есть сильный лидер: не иди в лоб, займи нишу, где ты в 3 раза лучше.</li>
 <li>Новый рынок: спеши занять первое место.</li>
 </ul>
-<div class="note"><b>Сделай:</b> напиши, кто главный конкурент и где он слабее тебя.</div>`
+<div class="note"><b>Сделай:</b> напиши, кто главный конкурент и где он слабее тебя.</div>
+<p><button class="btn ghost" data-dl="market-structure">оригинал Product University ↓</button></p>`
 },
 {
   id: 'st-som', cat: 'startup', min: 2,
@@ -90,7 +92,8 @@ window.ARTICLES.push(
 <li>Клиентов мало или миллионы? Решают долго и вместе или спонтанно?</li>
 <li>Ближе к «хирургу» — продаёшь лично и дорого. Ближе к «аптеке» — нужна реклама и поток.</li>
 </ul>
-<div class="note"><b>Сделай:</b> ответь на 5 вопросов про свой продукт.</div>`
+<div class="note"><b>Сделай:</b> ответь на 5 вопросов про свой продукт.</div>
+<p><button class="btn ghost" data-dl="space">оригинал Product University ↓</button></p>`
 },
 {
   id: 'st-models', cat: 'startup', min: 2,
@@ -104,7 +107,8 @@ window.ARTICLES.push(
 <li><b>Площадка:</b> свёл продавцов и покупателей, берёшь процент.</li>
 <li><b>Сообщество:</b> собрал своих людей и предлагаешь им новое.</li>
 </ul>
-<div class="note"><b>Сделай:</b> выбери модель и одну запасную.</div>`
+<div class="note"><b>Сделай:</b> выбери модель и одну запасную.</div>
+<p><button class="btn ghost" data-dl="business-models">оригинал Product University ↓</button></p>`
 },
 {
   id: 'st-canvas', cat: 'startup', min: 2,
@@ -129,7 +133,8 @@ window.ARTICLES.push(
 <li>Шаги: понял, что нужно → ищет → сравнивает → пробует → покупает → возвращается.</li>
 <li>На каждом шаге видно, где ты теряешь людей.</li>
 </ul>
-<div class="note"><b>Сделай:</b> напиши 5 историй для своего клиента.</div>`
+<div class="note"><b>Сделай:</b> напиши 5 историй для своего клиента.</div>
+<p><button class="btn ghost" data-dl="user-stories">оригинал Product University ↓</button></p>`
 },
 {
   id: 'st-cac', cat: 'startup', min: 2,
@@ -142,6 +147,7 @@ window.ARTICLES.push(
 <li>Если CAC больше маржи, меняй канал, аудиторию или цену.</li>
 </ul>
 <div class="note"><b>Сделай:</b> прикинь воронку на 100 000 показов. Вторая вкладка калькулятора считает её сама.</div>
-<p><button class="btn ghost" data-dl="unit-economics">скачать калькулятор ↓</button></p>
-<p>Когда цифры сошлись, собери всё в питч: <button class="inl" data-dl="pitch-deck">каркас презентации на 10 слайдов ↓</button></p>`
+<p><button class="btn ghost" data-dl="cac-instagram">оригинал Product University ↓</button></p>
+<p><button class="btn ghost" data-dl="unit-economics">скачать юнит-анализ и воронки ↓</button></p>
+<p>Когда цифры сошлись, собери всё в питч: <button class="inl" data-dl="pitch-deck">шаблон презентации проекта ↓</button></p>`
 });

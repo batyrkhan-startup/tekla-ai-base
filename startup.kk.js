@@ -37,7 +37,7 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li>Бір сатылымның маржасы минус болса, өсу тек шығынды көбейтеді.</li>
 </ul>
 <div class="note"><b>Орында:</b> бір сатылымның маржасын теңгемен есепте.</div>
-<p><button class="btn ghost" data-dl="unit-economics">калькуляторды жүктеу ↓</button></p>`
+<p><button class="btn ghost" data-dl="unit-economics">юнит-талдау мен воронкаларды жүктеу ↓</button></p>`
 },
 'st-fans': {
   title: '1000 жанкүйер',
@@ -48,7 +48,8 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li>1000 жанкүйер × жылына 50 000 ₸ = 50 млн ₸. Бұл өз ісіңмен өмір сүруге жетеді.</li>
 <li>Адамдар бір нәрсе әдеттегіден 3 есе жақсы болғанда жанкүйер болады. Және автордың өзі жанып тұрғанда.</li>
 </ul>
-<div class="note"><b>Орында:</b> басқалардан 3 есе жақсы істейтін бір нәрсеңді ата.</div>`
+<div class="note"><b>Орында:</b> басқалардан 3 есе жақсы істейтін бір нәрсеңді ата.</div>
+<p><button class="btn ghost" data-dl="1000-fans">Product University түпнұсқасы ↓</button></p>`
 },
 'st-market': {
   title: 'Сенің нарығың қандай',
@@ -59,7 +60,8 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li>Мықты көшбасшы бар: тікелей шабуылдама, 3 есе жақсы болатын тауашаны ал.</li>
 <li>Жаңа нарық: бірінші орынды алуға асық.</li>
 </ul>
-<div class="note"><b>Орында:</b> басты бәсекелесің кім және ол сенен қай жерде әлсіз, соны жаз.</div>`
+<div class="note"><b>Орында:</b> басты бәсекелесің кім және ол сенен қай жерде әлсіз, соны жаз.</div>
+<p><button class="btn ghost" data-dl="market-structure">Product University түпнұсқасы ↓</button></p>`
 },
 'st-som': {
   title: 'Нарықтың адал көлемі',
@@ -82,7 +84,8 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li>Клиент аз ба, миллион ба? Ұзақ әрі бірге шешеді ме, әлде бірден бе?</li>
 <li>«Хирургқа» жақын болсаң — жеке әрі қымбат сатасың. «Дәріханаға» жақын болсаң — жарнама мен ағын керек.</li>
 </ul>
-<div class="note"><b>Орында:</b> өніміңе қатысты 5 сұраққа жауап бер.</div>`
+<div class="note"><b>Орында:</b> өніміңе қатысты 5 сұраққа жауап бер.</div>
+<p><button class="btn ghost" data-dl="space">Product University түпнұсқасы ↓</button></p>`
 },
 'st-models': {
   title: 'Қалай табыс табу: 5 модель',
@@ -95,7 +98,8 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li><b>Алаң:</b> сатушылар мен сатып алушыларды табыстырып, пайыз алу.</li>
 <li><b>Қауымдастық:</b> өз адамдарыңды жинап, оларға жаңа нәрсе ұсыну.</li>
 </ul>
-<div class="note"><b>Орында:</b> бір модель және бір қосалқы модель таңда.</div>`
+<div class="note"><b>Орында:</b> бір модель және бір қосалқы модель таңда.</div>
+<p><button class="btn ghost" data-dl="business-models">Product University түпнұсқасы ↓</button></p>`
 },
 'st-canvas': {
   title: 'Lean Canvas: бизнес бір парақта',
@@ -118,7 +122,8 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li>Қадамдар: қажеттілікті түсінді → іздейді → салыстырады → байқап көреді → сатып алады → қайта келеді.</li>
 <li>Әр қадамда адамдарды қай жерде жоғалтатының көрінеді.</li>
 </ul>
-<div class="note"><b>Орында:</b> клиентің үшін 5 оқиға жаз.</div>`
+<div class="note"><b>Орында:</b> клиентің үшін 5 оқиға жаз.</div>
+<p><button class="btn ghost" data-dl="user-stories">Product University түпнұсқасы ↓</button></p>`
 },
 'st-cac': {
   title: 'Instagram-нан келген клиент қанша тұрады',
@@ -130,7 +135,8 @@ Object.assign(window.ARTICLES_KK = window.ARTICLES_KK || {}, {
 <li>CAC маржадан көп болса, арнаны, аудиторияны немесе бағаны өзгерт.</li>
 </ul>
 <div class="note"><b>Орында:</b> 100 000 көрсетілімге воронканы шамала. Калькулятордың екінші парағы оны өзі есептейді.</div>
-<p><button class="btn ghost" data-dl="unit-economics">калькуляторды жүктеу ↓</button></p>
-<p>Сандар сәйкес келгенде, бәрін питчке жина: <button class="inl" data-dl="pitch-deck">10 слайдтық презентация қаңқасы ↓</button></p>`
+<p><button class="btn ghost" data-dl="cac-instagram">Product University түпнұсқасы ↓</button></p>
+<p><button class="btn ghost" data-dl="unit-economics">юнит-талдау мен воронкаларды жүктеу ↓</button></p>
+<p>Сандар сәйкес келгенде, бәрін питчке жина: <button class="inl" data-dl="pitch-deck">жоба презентациясының үлгісі ↓</button></p>`
 },
 });

@@ -714,7 +714,7 @@ document.addEventListener('click', e => {
   const lk = e.target.closest('[data-url]');
   if (lk) { haptic(); tg && tg.openLink ? tg.openLink(lk.dataset.url) : open(lk.dataset.url, '_blank'); return; }
   const dl = e.target.closest('[data-dl]');
-  if (dl) { haptic(); const nm = dl.dataset.dl, ext = nm === 'pitch-deck' ? 'pptx' : 'xlsx', fn = nm + '-' + (LANG === 'en' || LANG === 'zh' ? 'en' : 'ru') + '.' + ext,
+  if (dl) { haptic(); const nm = dl.dataset.dl, ext = nm === 'pitch-deck' ? 'pptx' : /^(1000-fans|market-structure)$/.test(nm) ? 'pdf' : 'xlsx', fn = nm + '-' + (LANG === 'en' || LANG === 'zh' ? 'en' : 'ru') + '.' + ext,
       url = new URL('tpl/' + fn, location.href).href;
     if (tg && tg.downloadFile) { try { tg.downloadFile({url, file_name: fn}); return; } catch {} }
     tg && tg.openLink ? tg.openLink(url) : (location.href = url); return; }
